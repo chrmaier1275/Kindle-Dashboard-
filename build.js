@@ -172,7 +172,8 @@ async function feed(url) {
     if (!roh) continue;
     const t = entities(roh[1]);
     if (!t) continue;
-    if (/multimedia|video|audio|livestream|podcast/i.test(link)) continue;
+    if (/multimedia|video|audio|livestream|podcast|liveticker/i.test(link)) continue;
+    if (/^(jetzt )?live\b/i.test(t)) continue;
     if (/^(tagesschau|tagesthemen|nachtmagazin|tagesschau24|sportschau)\b/i.test(t)) continue;
     if (/^[^,]{3,40}, [^,]{2,40}, (über|zu|zur|zum) /.test(t)) continue;
     liste.push({ t, link });
