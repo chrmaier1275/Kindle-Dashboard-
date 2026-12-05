@@ -160,10 +160,15 @@ function entities(s) {
 async function nachrichten() {
   const xml = await holen(CFG.nachrichten_feed, "text");
   const titel = [];
-  for (const m of xml.matchAll(/<item\b[\s\S]*?<title>([\s\S]*?)<\/title>/g)) {
-    const t = entities(m[1]);
+  for (const m of xml.matchAll(/<item\b[\s\S]*?<\/item>/g)) {
+    const roh = m[0].match(/<title>([\s\S]*?)<\/title>/);
+    const link = (m[0].match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "";
+    if (!roh) continue;
+    const t = entities(roh[1]);
+    // Videos und Sendungen auslassen, nur Meldungen zeigen
+    if (/\/(multimedia|video|audio)\//.test(link) || /^(tagesschau|tagesthemen|nachtmagazin|tagesschau24)\b/i.test(t)) continue;
     if (t && !titel.includes(t)) titel.push(t);
-    if (titel.length >= 4) break;
+    if (titel.length >= 5) break;
   }
   return titel;
 }

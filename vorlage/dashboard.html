@@ -107,7 +107,7 @@ window.DATEN = /*DATEN*/null;
   const W = D.wetter;
   if (W) {
     $("wetter").innerHTML = `
-      <div class="lab">Wetter<span>${esc(D.ort)} · nächste ${W.stunden.length} Stunden</span></div>
+      <div class="lab">Wetter<span>${esc(D.ort)} · nächste ${W.stunden.length} Stunden${W.stunden.some((h) => h.p > 0) ? " · Balken = Regen %" : ""}</span></div>
       <div class="wx">
         <div>
           <div class="now">${icon(W.icon, 104)}<div class="temp">${zahl(W.temp)}°</div></div>
@@ -129,7 +129,6 @@ window.DATEN = /*DATEN*/null;
       const rand = i === S.length - 1;
       s += `<text x="${rand ? R : x(i)}" y="${bot + 30}" text-anchor="${rand ? "end" : "middle"}" font-size="22" font-family="Archivo">${esc(h.h)}:00</text>`;
     });
-    s += `<text x="${R}" y="${top - 14}" text-anchor="end" font-size="22" font-family="Archivo" fill="#333">Balken = Regen %</text>`;
     $("kurve").innerHTML = s;
     $("tage").innerHTML = W.tage.map((t) => `<div class="drow">${icon(t.icon, 48)}<div><div class="n">${esc(t.name)}</div><div class="t">${esc(t.text)}</div></div><div class="v">${zahl(t.max)}° / ${zahl(t.min)}°</div></div>`).join("");
   } else {
