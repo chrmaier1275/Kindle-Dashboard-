@@ -81,6 +81,7 @@ function tagesDetails(T, i) {
   const schnee = wert("snowfall_sum"), regen = wert("precipitation_sum");
   if (schnee != null && schnee >= 0.5) teile.push(`${Math.round(schnee)} cm Schnee`);
   else if (regen != null && regen >= 0.5) teile.push(`${Math.round(regen)} mm Regen`);
+  else if (istNiederschlag(T.weather_code[i])) teile.push(niederschlagArt(T.weather_code[i]) === "Schnee" ? "etwas Schnee" : "etwas Regen");
   else if (regen != null) teile.push("trocken");
   const wind = wert("wind_speed_10m_max"), boeen = wert("wind_gusts_10m_max");
   if (boeen != null && boeen >= 50) teile.push(`Böen ${Math.round(boeen / 5) * 5} km/h`);
