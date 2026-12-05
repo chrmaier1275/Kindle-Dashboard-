@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>tagesschau.de (Beispieldaten)</title>
 <item><title>tagesschau 20:00 Uhr</title><link>https://www.tagesschau.de/multimedia/sendung/tagesschau_20_uhr/beispiel.html</link></item>
-<item><title>Beispiel-Reporterin über die Lage in Berlin</title><link>https://www.tagesschau.de/multimedia/video/beispiel.html</link></item>
+<item><title>Erika Beispiel, ARD Berlin, über die Lage nach dem Parteitag</title><link>https://www.tagesschau.de/inland/beispiel-102.html</link></item>
 <item><title>Beispielmeldung: Wintereinbruch bringt Schnee bis ins Flachland</title><link>https://example.org/1</link></item>
 <item><title><![CDATA[Beispielmeldung: EZB lässt Leitzins unverändert]]></title><link>https://example.org/2</link></item>
 <item><title>Beispielmeldung: Fahrplanwechsel &amp; neue Verbindungen ab Mitte Dezember</title><link>https://example.org/3</link></item>

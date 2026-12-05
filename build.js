@@ -157,6 +157,7 @@ function entities(s) {
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
     .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 }
+const NEWS_LINKS = []; // nur zur Kontrolle in out/daten.json
 async function nachrichten() {
   const xml = await holen(CFG.nachrichten_feed, "text");
   const titel = [];
@@ -166,8 +167,11 @@ async function nachrichten() {
     if (!roh) continue;
     const t = entities(roh[1]);
     // Videos und Sendungen auslassen, nur Meldungen zeigen
-    if (/\/(multimedia|video|audio)\//.test(link) || /^(tagesschau|tagesthemen|nachtmagazin|tagesschau24)\b/i.test(t)) continue;
-    if (t && !titel.includes(t)) titel.push(t);
+    if (/multimedia|video|audio|livestream|podcast/i.test(link)) continue;
+    if (/^(tagesschau|tagesthemen|nachtmagazin|tagesschau24)\b/i.test(t)) continue;
+    // Schaltgespräche wie "Name, ARD Berlin, über ..." oder "Name, BR, zur Lage ..."
+    if (/^[^,]{3,40}, [^,]{2,40}, (über|zu|zur|zum) /.test(t)) continue;
+    if (t && !titel.includes(t)) { titel.push(t); NEWS_LINKS.push(link.trim()); }
     if (titel.length >= 5) break;
   }
   return titel;
@@ -223,6 +227,7 @@ async function main() {
     muell: muell(),
     boerse: b,
     news: n,
+    news_links: NEWS_LINKS,
     zitat: zitat()
   };
 
