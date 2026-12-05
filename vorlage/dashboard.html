@@ -30,10 +30,13 @@ html,body{margin:0;background:#fff}
 .row{display:grid;grid-template-columns:150px 1fr;align-items:center;font-size:28px;padding:6px 0;border-bottom:2px solid #bbb;white-space:nowrap}
 .row .d{font-weight:800;font-variant-numeric:tabular-nums}
 .row.hot{background:#000;color:#fff;margin:4px -10px 0;padding:6px 10px;border:0}
-.drow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:6px 0;border-bottom:2px solid #bbb}
-.drow .n{font-size:26px;font-weight:700;line-height:1.1}
-.drow .t{font-size:22px;color:#333}
+.drow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;padding:6px 0 7px;border-bottom:2px solid #bbb}
+.drow svg{margin-top:4px}
+.drow .k{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.drow .n{font-size:26px;font-weight:700;line-height:1.15}
 .drow .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.drow .t{font-size:22px;line-height:1.25;color:#222}
+.drow .x{font-size:22px;line-height:1.25;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint{font-size:22px;margin-top:8px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:26px;font-variant-numeric:tabular-nums}
 td{padding:2px 0;border-bottom:2px solid #bbb;white-space:nowrap}
@@ -136,7 +139,7 @@ window.DATEN = /*DATEN*/null;
       s += `<text x="${rand ? R : x(i)}" y="${bot + 30}" text-anchor="${rand ? "end" : "middle"}" font-size="22" font-family="Archivo">${esc(h.h)}:00</text>`;
     });
     $("kurve").innerHTML = s;
-    $("tage").innerHTML = W.tage.map((t) => `<div class="drow">${icon(t.icon, 48)}<div><div class="n">${esc(t.name)}</div><div class="t">${esc(t.text)}</div></div><div class="v">${zahl(t.max)}° / ${zahl(t.min)}°</div></div>`).join("");
+    $("tage").innerHTML = W.tage.map((t) => `<div class="drow">${icon(t.icon, 48)}<div><div class="k"><span class="n">${esc(t.name)}</span><span class="v">${zahl(t.max)}° / ${zahl(t.min)}°</span></div><div class="t">${esc(t.text)}</div>${t.details ? `<div class="x">${esc(t.details)}</div>` : ""}</div></div>`).join("");
   } else {
     $("wetter").innerHTML = `<div class="lab">Wetter</div><div class="leer">Wetterdaten gerade nicht abrufbar</div>`;
     $("tage").innerHTML = `<div class="leer">–</div>`;

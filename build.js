@@ -74,11 +74,28 @@ function wetterCode(c, tag = true) {
 const istNiederschlag = (c) => c >= 51;
 const niederschlagArt = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86 ? "Schnee" : c >= 95 ? "Gewitter" : "Regen";
 
+// "5 cm Schnee · Wind 20 km/h · 2 h Sonne" – fehlende Werte werden einfach weggelassen
+function tagesDetails(T, i) {
+  const wert = (feld) => (T[feld] ? T[feld][i] : null);
+  const teile = [];
+  const schnee = wert("snowfall_sum"), regen = wert("precipitation_sum");
+  if (schnee != null && schnee >= 0.5) teile.push(`${Math.round(schnee)} cm Schnee`);
+  else if (regen != null && regen >= 0.5) teile.push(`${Math.round(regen)} mm Regen`);
+  else if (regen != null) teile.push("trocken");
+  const wind = wert("wind_speed_10m_max"), boeen = wert("wind_gusts_10m_max");
+  if (boeen != null && boeen >= 50) teile.push(`Böen ${Math.round(boeen / 5) * 5} km/h`);
+  else if (wind != null) teile.push(`Wind ${Math.round(wind / 5) * 5} km/h`);
+  const sonne = wert("sunshine_duration");
+  if (sonne != null && sonne >= 1800) teile.push(`${Math.round(sonne / 3600)} h Sonne`);
+  return teile.join(" · ");
+}
+
 async function wetter() {
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + CFG.breitengrad + "&longitude=" + CFG.laengengrad +
     "&current=temperature_2m,weather_code,is_day" +
     "&hourly=temperature_2m,precipitation_probability,weather_code" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
+    ",precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,sunshine_duration" +
     "&timezone=Europe%2FBerlin&forecast_days=4";
   const j = await holen(url, "json");
   const H = j.hourly, T = j.daily;
@@ -103,7 +120,8 @@ async function wetter() {
       icon: ti,
       text: istNiederschlag(T.weather_code[i]) && p >= 30 ? `${tt}, ${p} %` : tt,
       max: Math.round(T.temperature_2m_max[i]),
-      min: Math.round(T.temperature_2m_min[i])
+      min: Math.round(T.temperature_2m_min[i]),
+      details: tagesDetails(T, i)
     });
   }
   return {
