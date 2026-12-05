@@ -2,8 +2,8 @@
   "ort": "Tiefenbach",
   "breitengrad": 48.58,
   "laengengrad": 13.39,
-  "bild_breite": 1072,
-  "bild_hoehe": 1448,
+  "bild_breite": 758,
+  "bild_hoehe": 1024,
   "aktualisierung_minuten": 30,
   "boerse": [
     { "name": "DAX", "symbol": "^GDAXI", "nachkomma": 0 },
