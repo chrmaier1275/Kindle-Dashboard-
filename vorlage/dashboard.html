@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kindle-Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Literata:ital,opsz,wght@1,7..72,400..600&display=block">
+<style>
+/* Vorlage für den Kindle-Bildschirm: feste 1072×1448 px, nur Graustufen.
+   build.js setzt die Daten in window.DATEN ein und fotografiert #scr. */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff}
+#scr{width:1072px;height:1448px;overflow:hidden;background:#fff;color:#000;font-family:Archivo,sans-serif;
+  padding:30px 52px 26px;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-top:10px solid #000;padding-top:14px}
+.day{font-size:56px;font-weight:800;font-stretch:112%;line-height:1}
+.date{font-size:30px;margin-top:6px}
+.sun{text-align:right}
+.sun .z{display:flex;align-items:center;gap:12px;justify-content:flex-end;font-size:40px;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}
+.sun .s{font-size:22px;color:#333;margin-top:4px}
+.sec{border-top:4px solid #000;margin-top:14px;padding-top:6px}
+.lab{font-size:24px;font-weight:700;display:flex;justify-content:space-between;gap:20px}
+.lab span{font-weight:400;color:#444;white-space:nowrap}
+.wx{display:grid;grid-template-columns:340px 1fr;gap:22px;margin-top:6px}
+.now{display:flex;align-items:center;gap:14px}
+.temp{font-size:128px;font-weight:800;font-stretch:112%;line-height:.9;letter-spacing:-4px}
+.cond{font-size:26px;line-height:1.25;margin-top:6px}
+.cond b{font-size:28px}
+.warn{margin-top:10px;background:#000;color:#fff;font-size:26px;font-weight:700;padding:4px 12px;display:inline-block;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.row{display:grid;grid-template-columns:150px 1fr;align-items:center;font-size:28px;padding:6px 0;border-bottom:2px solid #bbb;white-space:nowrap}
+.row .d{font-weight:800;font-variant-numeric:tabular-nums}
+.row.hot{background:#000;color:#fff;margin:4px -10px 0;padding:6px 10px;border:0}
+.drow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:6px 0;border-bottom:2px solid #bbb}
+.drow .n{font-size:26px;font-weight:700;line-height:1.1}
+.drow .t{font-size:22px;color:#333}
+.drow .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:22px;margin-top:8px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:27px;font-variant-numeric:tabular-nums}
+td{padding:2px 0;border-bottom:2px solid #bbb;white-space:nowrap}
+td.n{text-align:right}
+td.c{text-align:right;font-weight:800;width:160px}
+td.sp{width:180px;padding-left:22px}
+.news{margin:4px 0 0;padding:0;list-style:none}
+.news li{font-size:26px;line-height:1.25;padding:5px 0 5px 26px;border-bottom:2px solid #bbb;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news li::before{content:"";position:absolute;left:0;top:15px;width:12px;height:12px;background:#000}
+.qt{margin-top:12px;border-top:4px solid #000;padding-top:12px}
+.qt p{margin:0;font:italic 500 29px/1.3 Literata,Georgia,serif;text-wrap:balance}
+.qt cite{font:400 22px Archivo,sans-serif;color:#333;white-space:nowrap;margin-left:12px}
+.ft{margin-top:auto;display:flex;justify-content:space-between;gap:20px;font-size:20px;color:#444;border-top:2px solid #000;padding-top:8px}
+.leer{font-size:24px;color:#444;padding:10px 0}
+</style>
+</head>
+<body>
+<div id="scr">
+  <div class="hd">
+    <div><div class="day" id="tag"></div><div class="date" id="datum"></div></div>
+    <div class="sun" id="sonne"></div>
+  </div>
+
+  <div class="sec" id="wetter"></div>
+
+  <div class="two">
+    <div class="sec"><div class="lab">Müllabfuhr<span>ZAW</span></div><div id="muell"></div></div>
+    <div class="sec"><div class="lab">Nächste Tage</div><div id="tage"></div></div>
+  </div>
+
+  <div class="sec"><div class="lab">Börse<span id="boerse-stand"></span></div><div id="boerse"></div></div>
+
+  <div class="sec"><div class="lab">Nachrichten<span>tagesschau.de</span></div><ul class="news" id="news"></ul></div>
+
+  <div class="qt" id="zitat"></div>
+
+  <div class="ft"><span id="stand"></span><span>Wetter: Open-Meteo · Kurse: Yahoo Finance</span></div>
+</div>
+
+<script>
+window.DATEN = /*DATEN*/null;
+</script>
+<script>
+{
+  const D = window.DATEN;
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const zahl = (v) => String(v).replace("-", "−");
+
+  // Wetter-Symbole, schlicht in Graustufen
+  const ICON = {
+    sonne: '<circle cx="50" cy="50" r="22" fill="#fff" stroke="#000" stroke-width="5"/><g stroke="#000" stroke-width="5" stroke-linecap="round"><path d="M50 8v10M50 82v10M8 50h10M82 50h10M20 20l7 7M73 73l7 7M80 20l-7 7M27 73l-7 7"/></g>',
+    mond: '<path d="M62 14a36 36 0 1 0 24 52A30 30 0 0 1 62 14z" fill="#ddd" stroke="#000" stroke-width="5" stroke-linejoin="round"/>',
+    teils: '<circle cx="64" cy="36" r="18" fill="#fff" stroke="#000" stroke-width="5"/><g stroke="#000" stroke-width="5" stroke-linecap="round"><path d="M64 6v6M90 36h6M84 16l4-4M44 16l-4-4"/></g><path d="M22 86h52a16 16 0 0 0 0-32 24 24 0 0 0-45-4 18 18 0 0 0-7 36z" fill="#9a9a9a" stroke="#000" stroke-width="5" stroke-linejoin="round"/>',
+    wolke: '<path d="M20 80h58a18 18 0 0 0 0-36 26 26 0 0 0-49-4 20 20 0 0 0-9 40z" fill="#9a9a9a" stroke="#000" stroke-width="5" stroke-linejoin="round"/>',
+    nebel: '<g stroke="#000" stroke-width="6" stroke-linecap="round"><path d="M14 34h72M24 50h62M14 66h66M28 82h50"/></g>',
+    regen: '<path d="M20 62h58a18 18 0 0 0 0-36 26 26 0 0 0-49-4 20 20 0 0 0-9 40z" fill="#9a9a9a" stroke="#000" stroke-width="5" stroke-linejoin="round"/><g stroke="#000" stroke-width="5" stroke-linecap="round"><path d="M32 72l-5 14M50 72l-5 14M68 72l-5 14"/></g>',
+    schnee: '<path d="M20 62h58a18 18 0 0 0 0-36 26 26 0 0 0-49-4 20 20 0 0 0-9 40z" fill="#ccc" stroke="#000" stroke-width="5" stroke-linejoin="round"/><g fill="#000"><circle cx="30" cy="78" r="5"/><circle cx="50" cy="86" r="5"/><circle cx="70" cy="78" r="5"/></g>',
+    gewitter: '<path d="M20 60h58a18 18 0 0 0 0-36 26 26 0 0 0-49-4 20 20 0 0 0-9 40z" fill="#777" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M52 58L40 80h12l-6 16 18-24H52l6-14z" fill="#000"/>'
+  };
+  const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ICON[name] || ICON.wolke}</svg>`;
+
+  $("tag").textContent = D.tag;
+  $("datum").textContent = D.datum;
+  $("sonne").innerHTML = D.sonne
+    ? `<div class="z">${icon("sonne", 44)}${esc(D.sonne.auf)} – ${esc(D.sonne.unter)}</div><div class="s">Sonnenaufgang und -untergang</div>`
+    : "";
+  $("stand").textContent = `Aktualisiert ${D.stand} · nächstes Update gegen ${D.naechstes}`;
+
+  // Wetter
+  const W = D.wetter;
+  if (W) {
+    $("wetter").innerHTML = `
+      <div class="lab">Wetter<span>${esc(D.ort)} · nächste ${W.stunden.length} Stunden</span></div>
+      <div class="wx">
+        <div>
+          <div class="now">${icon(W.icon, 104)}<div class="temp">${zahl(W.temp)}°</div></div>
+          <div class="cond"><b>${esc(W.text)}</b><br>max ${zahl(W.max)}° · min ${zahl(W.min)}°</div>
+          ${W.hinweis ? `<div class="warn">${esc(W.hinweis)}</div>` : ""}
+        </div>
+        <svg id="kurve" width="580" height="200"></svg>
+      </div>`;
+    const S = W.stunden, Wd = 580, top = 34, bot = 168, L = 8, R = Wd - 8, step = (R - L) / S.length;
+    const ts = S.map((s) => s.t), lo = Math.min(...ts), hi = Math.max(...ts), span = Math.max(hi - lo, 4);
+    const x = (i) => L + step * i + step / 2, y = (v) => top + 4 + (hi - v) / span * (bot - top - 40);
+    let s = "";
+    S.forEach((h, i) => { const hh = h.p / 100 * (bot - top); s += `<rect x="${x(i) - step / 2 + 3}" y="${bot - hh}" width="${step - 6}" height="${hh}" fill="${h.p >= 50 ? "#555" : "#b5b5b5"}"/>`; });
+    s += `<line x1="${L}" x2="${R}" y1="${bot}" y2="${bot}" stroke="#000" stroke-width="3"/>`;
+    s += `<polyline points="${S.map((h, i) => x(i) + "," + y(h.t)).join(" ")}" fill="none" stroke="#000" stroke-width="5" stroke-linejoin="round"/>`;
+    S.forEach((h, i) => {
+      if (i % 3 !== 0) return;
+      s += `<circle cx="${x(i)}" cy="${y(h.t)}" r="6" fill="#000"/><text x="${x(i)}" y="${y(h.t) - 14}" text-anchor="middle" font-size="24" font-weight="800" font-family="Archivo" stroke="#fff" stroke-width="6" paint-order="stroke">${zahl(h.t)}°</text>`;
+      const rand = i === S.length - 1;
+      s += `<text x="${rand ? R : x(i)}" y="${bot + 30}" text-anchor="${rand ? "end" : "middle"}" font-size="22" font-family="Archivo">${esc(h.h)}:00</text>`;
+    });
+    s += `<text x="${R}" y="${top - 14}" text-anchor="end" font-size="22" font-family="Archivo" fill="#333">Balken = Regen %</text>`;
+    $("kurve").innerHTML = s;
+    $("tage").innerHTML = W.tage.map((t) => `<div class="drow">${icon(t.icon, 48)}<div><div class="n">${esc(t.name)}</div><div class="t">${esc(t.text)}</div></div><div class="v">${zahl(t.max)}° / ${zahl(t.min)}°</div></div>`).join("");
+  } else {
+    $("wetter").innerHTML = `<div class="lab">Wetter</div><div class="leer">Wetterdaten gerade nicht abrufbar</div>`;
+    $("tage").innerHTML = `<div class="leer">–</div>`;
+  }
+
+  // Müllabfuhr
+  const M = D.muell;
+  $("muell").innerHTML = (M.termine.length
+    ? M.termine.map((t) => `<div class="row${t.hervor ? " hot" : ""}"><span class="d">${esc(t.datum)}</span><span>${esc(t.art)}</span></div>`).join("")
+    : `<div class="leer">Keine Termine mehr hinterlegt</div>`) + (M.hinweis ? `<div class="hint">${esc(M.hinweis)}</div>` : "");
+
+  // Börse
+  const B = D.boerse;
+  $("boerse-stand").textContent = B && B.stand ? `Stand ${B.stand}` : "";
+  const spark = (v) => {
+    if (!v || v.length < 2) return "";
+    const mn = Math.min(...v), mx = Math.max(...v), dx = 156 / (v.length - 1);
+    return `<svg width="160" height="36"><polyline points="${v.map((q, i) => (2 + i * dx).toFixed(1) + "," + (33 - (q - mn) / (mx - mn || 1) * 30).toFixed(1)).join(" ")}" fill="none" stroke="#000" stroke-width="3"/></svg>`;
+  };
+  $("boerse").innerHTML = B && B.werte.length
+    ? `<table>${B.werte.map((w) => `<tr><td>${esc(w.name)}</td><td class="n">${esc(w.kurs)}</td><td class="c">${w.aend ? (w.auf ? "▲ " : "▼ ") + esc(w.aend) : ""}</td><td class="sp">${spark(w.verlauf)}</td></tr>`).join("")}</table>`
+    : `<div class="leer">Kurse gerade nicht abrufbar</div>`;
+
+  // Nachrichten
+  $("news").innerHTML = D.news.length ? D.news.map((n) => `<li>${esc(n)}</li>`).join("") : `<div class="leer">Nachrichten gerade nicht abrufbar</div>`;
+
+  // Zitat
+  const Z = D.zitat;
+  const [auf, zu] = Z && Z.sprache === "en" ? ["“", "”"] : ["„", "“"];
+  $("zitat").innerHTML = Z ? `<p>${esc(auf + Z.text + zu)}<cite>– ${esc(Z.autor)}</cite></p>` : "";
+
+  // Passt alles auf den Bildschirm? Sonst Nachrichten von hinten kürzen.
+  document.fonts.ready.then(() => {
+    const scr = $("scr"), voll = () => scr.scrollHeight > scr.clientHeight;
+    const liste = $("news");
+    while (voll() && liste.children.length > 1) liste.lastElementChild.remove();
+    window.FERTIG = true;
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+name: Dashboard bauen
+
+on:
+  schedule:
+    # Uhrzeiten in UTC: etwa 5–23 Uhr deutscher Zeit, alle 30 Minuten
+    - cron: "7,37 4-21 * * *"
+  workflow_dispatch:   # Knopf "Run workflow" zum Starten von Hand
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Programme installieren
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Dashboard-Bild erzeugen
+        run: node build.js
+
+      - name: Bild veröffentlichen
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: "github-actions[bot]"
+          user_email: "github-actions[bot]@users.noreply.github.com"
+          commit_message: "Dashboard aktualisiert"

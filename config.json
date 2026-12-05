@@ -1,0 +1,15 @@
+{
+  "ort": "Tiefenbach",
+  "breitengrad": 48.58,
+  "laengengrad": 13.39,
+  "bild_breite": 1072,
+  "bild_hoehe": 1448,
+  "aktualisierung_minuten": 30,
+  "boerse": [
+    { "name": "DAX", "symbol": "^GDAXI", "nachkomma": 0 },
+    { "name": "Dow Jones", "symbol": "^DJI", "nachkomma": 0 },
+    { "name": "Nasdaq 100", "symbol": "^NDX", "nachkomma": 0 },
+    { "name": "Euro in Dollar", "symbol": "EURUSD=X", "nachkomma": 4 }
+  ],
+  "nachrichten_feed": "https://www.tagesschau.de/index~rss2.xml"
+}

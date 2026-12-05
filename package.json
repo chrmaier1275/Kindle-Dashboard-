@@ -1,0 +1,13 @@
+{
+  "name": "kindle-dashboard",
+  "private": true,
+  "description": "Erzeugt alle 30 Minuten ein Dashboard-Bild für einen alten Kindle",
+  "scripts": {
+    "build": "node build.js",
+    "beispiel": "BEISPIEL=1 node build.js"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0",
+    "sharp": "^0.34.0"
+  }
+}
