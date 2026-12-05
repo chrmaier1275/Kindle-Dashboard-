@@ -47,6 +47,8 @@ function beispiel(url, art) {
   let datei;
   if (u.host.includes("open-meteo")) datei = "open-meteo.json";
   else if (u.host.includes("yahoo")) datei = "yahoo-" + decodeURIComponent(u.pathname.split("/").pop()).replace(/[^A-Za-z0-9]/g, "_") + ".json";
+  else if (u.host.includes("sportschau")) datei = "sportschau.xml";
+  else if (u.pathname.includes("/ausland/")) datei = "tagesschau-ausland.xml";
   else datei = "tagesschau.xml";
   const text = fs.readFileSync(path.join(ORDNER, "test", "beispieldaten", datei), "utf8");
   return art === "json" ? JSON.parse(text) : text;
@@ -134,7 +136,8 @@ async function boerse() {
       verlauf[verlauf.length - 1] = kurs;
       werte.push({
         name: w.name,
-        kurs: kurs.toLocaleString("de-DE", { minimumFractionDigits: w.nachkomma, maximumFractionDigits: w.nachkomma }),
+        kurs: kurs.toLocaleString("de-DE", { minimumFractionDigits: w.nachkomma, maximumFractionDigits: w.nachkomma }) + (w.waehrung ? " " + w.waehrung : ""),
+        gruppe: w.gruppe || "markt",
         aend: prozent(aenderung), auf: aenderung >= 0, verlauf
       });
       if (!stand && m.regularMarketTime) {
@@ -143,7 +146,7 @@ async function boerse() {
       }
     } catch (e) {
       console.warn(`Börse ${w.name}: ${e.message}`);
-      werte.push({ name: w.name, kurs: "–", aend: "", auf: true, verlauf: [] });
+      werte.push({ name: w.name, kurs: "–", aend: "", auf: true, verlauf: [], gruppe: w.gruppe || "markt" });
     }
   }
   return werte.every((w) => w.kurs === "–") ? null : { stand, werte };
@@ -158,23 +161,44 @@ function entities(s) {
     .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 }
 const NEWS_LINKS = []; // nur zur Kontrolle in out/daten.json
-async function nachrichten() {
-  const xml = await holen(CFG.nachrichten_feed, "text");
-  const titel = [];
+
+// Meldungen eines Feeds, ohne Videos, Sendungen und Schaltgespräche
+async function feed(url) {
+  const xml = await holen(url, "text");
+  const liste = [];
   for (const m of xml.matchAll(/<item\b[\s\S]*?<\/item>/g)) {
     const roh = m[0].match(/<title>([\s\S]*?)<\/title>/);
-    const link = (m[0].match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "";
+    const link = ((m[0].match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "").trim();
     if (!roh) continue;
     const t = entities(roh[1]);
-    // Videos und Sendungen auslassen, nur Meldungen zeigen
+    if (!t) continue;
     if (/multimedia|video|audio|livestream|podcast/i.test(link)) continue;
-    if (/^(tagesschau|tagesthemen|nachtmagazin|tagesschau24)\b/i.test(t)) continue;
-    // Schaltgespräche wie "Name, ARD Berlin, über ..." oder "Name, BR, zur Lage ..."
+    if (/^(tagesschau|tagesthemen|nachtmagazin|tagesschau24|sportschau)\b/i.test(t)) continue;
     if (/^[^,]{3,40}, [^,]{2,40}, (über|zu|zur|zum) /.test(t)) continue;
-    if (t && !titel.includes(t)) { titel.push(t); NEWS_LINKS.push(link.trim()); }
-    if (titel.length >= 5) break;
+    liste.push({ t, link });
+    if (liste.length >= 6) break;
   }
-  return titel;
+  return liste;
+}
+
+// Rubriken im Wechsel: Politik, Ausland, Sport, Politik, Ausland, Sport …
+async function nachrichten() {
+  const rubriken = await Promise.all(CFG.nachrichten.map(async (r) => {
+    try { return { rubrik: r.rubrik, liste: await feed(r.url) }; }
+    catch (e) { console.warn(`Nachrichten ${r.rubrik}: ${e.message}`); return { rubrik: r.rubrik, liste: [] }; }
+  }));
+  const news = [], gesehen = new Set();
+  for (let runde = 0; runde < 6 && news.length < 6; runde++) {
+    for (const r of rubriken) {
+      const eintrag = r.liste.filter((x) => !gesehen.has(x.t))[0];
+      if (!eintrag || news.length >= 6) continue;
+      gesehen.add(eintrag.t);
+      news.push({ rubrik: r.rubrik, text: eintrag.t });
+      NEWS_LINKS.push(eintrag.link);
+    }
+  }
+  if (!news.length) throw new Error("keine Meldungen");
+  return news;
 }
 
 // ---------- Müllabfuhr (daten/muell.json, aus dem ZAW-Kalender) ----------

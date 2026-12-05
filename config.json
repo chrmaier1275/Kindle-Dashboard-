@@ -6,10 +6,57 @@
   "bild_hoehe": 1024,
   "aktualisierung_minuten": 30,
   "boerse": [
-    { "name": "DAX", "symbol": "^GDAXI", "nachkomma": 0 },
-    { "name": "Dow Jones", "symbol": "^DJI", "nachkomma": 0 },
-    { "name": "Nasdaq 100", "symbol": "^NDX", "nachkomma": 0 },
-    { "name": "Euro in Dollar", "symbol": "EURUSD=X", "nachkomma": 4 }
+    {
+      "name": "DAX",
+      "symbol": "^GDAXI",
+      "nachkomma": 0,
+      "gruppe": "markt"
+    },
+    {
+      "name": "Dow Jones",
+      "symbol": "^DJI",
+      "nachkomma": 0,
+      "gruppe": "markt"
+    },
+    {
+      "name": "Nasdaq 100",
+      "symbol": "^NDX",
+      "nachkomma": 0,
+      "gruppe": "markt"
+    },
+    {
+      "name": "Euro in Dollar",
+      "symbol": "EURUSD=X",
+      "nachkomma": 4,
+      "gruppe": "markt"
+    },
+    {
+      "name": "Anthropic",
+      "symbol": "ANT",
+      "nachkomma": 2,
+      "waehrung": "$",
+      "gruppe": "aktie"
+    },
+    {
+      "name": "SpaceX",
+      "symbol": "SPCX",
+      "nachkomma": 2,
+      "waehrung": "$",
+      "gruppe": "aktie"
+    }
   ],
-  "nachrichten_feed": "https://www.tagesschau.de/index~rss2.xml"
+  "nachrichten": [
+    {
+      "rubrik": "Politik",
+      "url": "https://www.tagesschau.de/inland/index~rss2.xml"
+    },
+    {
+      "rubrik": "Ausland",
+      "url": "https://www.tagesschau.de/ausland/index~rss2.xml"
+    },
+    {
+      "rubrik": "Sport",
+      "url": "https://www.sportschau.de/index~rss2.xml"
+    }
+  ]
 }

@@ -35,11 +35,17 @@ html,body{margin:0;background:#fff}
 .drow .t{font-size:22px;color:#333}
 .drow .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hint{font-size:22px;margin-top:8px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:27px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:26px;font-variant-numeric:tabular-nums}
 td{padding:2px 0;border-bottom:2px solid #bbb;white-space:nowrap}
 td.n{text-align:right}
-td.c{text-align:right;font-weight:800;width:160px}
-td.sp{width:180px;padding-left:22px}
+td.c{text-align:right;font-weight:800;width:140px}
+.bx{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.sub{font-size:21px;color:#444;margin:2px 0 2px}
+.ak{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:2px solid #bbb}
+.ak .k{font-size:22px;color:#333}
+.ak .v{font-size:36px;font-weight:800;font-stretch:108%;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ak .c{font-size:24px;margin-left:12px}
+.news li b{display:inline-block;min-width:122px}
 .news{margin:4px 0 0;padding:0;list-style:none}
 .news li{font-size:26px;line-height:1.25;padding:5px 0 5px 26px;border-bottom:2px solid #bbb;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .news li::before{content:"";position:absolute;left:0;top:15px;width:12px;height:12px;background:#000}
@@ -66,7 +72,7 @@ td.sp{width:180px;padding-left:22px}
 
   <div class="sec"><div class="lab">Börse<span id="boerse-stand"></span></div><div id="boerse"></div></div>
 
-  <div class="sec"><div class="lab">Nachrichten<span>tagesschau.de</span></div><ul class="news" id="news"></ul></div>
+  <div class="sec"><div class="lab">Nachrichten<span>tagesschau.de · sportschau.de</span></div><ul class="news" id="news"></ul></div>
 
   <div class="qt" id="zitat"></div>
 
@@ -148,14 +154,20 @@ window.DATEN = /*DATEN*/null;
   const spark = (v) => {
     if (!v || v.length < 2) return "";
     const mn = Math.min(...v), mx = Math.max(...v), dx = 156 / (v.length - 1);
-    return `<svg width="160" height="36"><polyline points="${v.map((q, i) => (2 + i * dx).toFixed(1) + "," + (33 - (q - mn) / (mx - mn || 1) * 30).toFixed(1)).join(" ")}" fill="none" stroke="#000" stroke-width="3"/></svg>`;
+    return `<svg width="160" height="40"><polyline points="${v.map((q, i) => (2 + i * dx).toFixed(1) + "," + (33 - (q - mn) / (mx - mn || 1) * 30).toFixed(1)).join(" ")}" fill="none" stroke="#000" stroke-width="3"/></svg>`;
   };
-  $("boerse").innerHTML = B && B.werte.length
-    ? `<table>${B.werte.map((w) => `<tr><td>${esc(w.name)}</td><td class="n">${esc(w.kurs)}</td><td class="c">${w.aend ? (w.auf ? "▲ " : "▼ ") + esc(w.aend) : ""}</td><td class="sp">${spark(w.verlauf)}</td></tr>`).join("")}</table>`
+  const pfeil = (w) => (w.aend ? (w.auf ? "▲ " : "▼ ") + esc(w.aend) : "");
+  const markt = B ? B.werte.filter((w) => w.gruppe !== "aktie") : [];
+  const aktie = B ? B.werte.filter((w) => w.gruppe === "aktie") : [];
+  $("boerse").innerHTML = B
+    ? `<div class="bx">
+        <div><div class="sub">Märkte</div><table>${markt.map((w) => `<tr><td>${esc(w.name)}</td><td class="n">${esc(w.kurs)}</td><td class="c">${pfeil(w)}</td></tr>`).join("")}</table></div>
+        <div><div class="sub">Aktien</div>${aktie.map((w) => `<div class="ak"><div><div class="k">${esc(w.name)}</div><div class="v">${esc(w.kurs)}<span class="c">${pfeil(w)}</span></div></div>${spark(w.verlauf)}</div>`).join("")}</div>
+      </div>`
     : `<div class="leer">Kurse gerade nicht abrufbar</div>`;
 
   // Nachrichten
-  $("news").innerHTML = D.news.length ? D.news.map((n) => `<li>${esc(n)}</li>`).join("") : `<div class="leer">Nachrichten gerade nicht abrufbar</div>`;
+  $("news").innerHTML = D.news.length ? D.news.map((n) => `<li><b>${esc(n.rubrik)}</b>${esc(n.text)}</li>`).join("") : `<div class="leer">Nachrichten gerade nicht abrufbar</div>`;
 
   // Zitat
   const Z = D.zitat;

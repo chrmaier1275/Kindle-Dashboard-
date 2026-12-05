@@ -1,6 +1,6 @@
 # Kindle-Dashboard
 
-Ein alter Kindle als Info-Anzeige: Wetter für Tiefenbach, ZAW-Müllabfuhr, Börse (DAX, Dow Jones, Nasdaq 100, Euro in Dollar), Nachrichten von tagesschau.de und jede Stunde ein neues Zitat.
+Ein alter Kindle als Info-Anzeige: Wetter für Tiefenbach, ZAW-Müllabfuhr, Börse (DAX, Dow Jones, Nasdaq 100, Euro in Dollar, Anthropic, SpaceX), Nachrichten aus Politik, Ausland und Sport und jede Stunde ein neues Zitat.
 
 GitHub erzeugt das Bild automatisch alle 30 Minuten (etwa 5 bis 23 Uhr) und stellt es ins Netz. Der Kindle lädt es dann nur noch über das WLAN. Einen eigenen Rechner zu Hause braucht es dafür nicht.
 
@@ -22,7 +22,7 @@ GitHub erzeugt das Bild automatisch alle 30 Minuten (etwa 5 bis 23 Uhr) und stel
 
 | Was | Datei |
 |---|---|
-| Ort, Koordinaten, Bildgröße, Börsenwerte, Nachrichtenquelle | `config.json` |
+| Ort, Koordinaten, Bildgröße, Börsenwerte und Aktien, Nachrichten-Rubriken | `config.json` |
 | Abfuhrtermine | `daten/muell.json` |
 | Zitate | `daten/zitate.json` |
 | Aussehen | `vorlage/dashboard.html` |
