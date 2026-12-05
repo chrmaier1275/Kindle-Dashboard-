@@ -15,8 +15,8 @@ GitHub erzeugt das Bild automatisch alle 30 Minuten (etwa 5 bis 23 Uhr) und stel
 4. **Ersten Lauf starten**: Reiter „Actions“ → links „Dashboard bauen“ → rechts „Run workflow“ → grüner Knopf. Nach etwa 2 Minuten erscheint ein grüner Haken.
 5. **Veröffentlichung einschalten**: Reiter „Settings“ → links „Pages“ → bei „Branch“ `gh-pages` und `/ (root)` wählen → „Save“.
 6. Nach 1 bis 2 Minuten ist das Dashboard erreichbar:
-   - Vorschau im Browser: `https://DEIN-NAME.github.io/kindle-dashboard/`
-   - Bild für den Kindle: `https://DEIN-NAME.github.io/kindle-dashboard/dashboard.png`
+   - Vorschau im Browser: `https://chrmaier1275.github.io/Kindle-Dashboard-/`
+   - Bild für den Kindle: `https://chrmaier1275.github.io/Kindle-Dashboard-/dashboard.png`
 
 ## Was wo eingestellt wird
 
