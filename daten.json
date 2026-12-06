@@ -1,0 +1,385 @@
+{
+ "tag": "Sonntag",
+ "datum": "6. Dezember 2026",
+ "stand": "14:20",
+ "naechstes": "14:50",
+ "ort": "Tiefenbach",
+ "wetter": {
+  "temp": -3,
+  "text": "Nebel",
+  "icon": "nebel",
+  "hinweis": null,
+  "stunden": [
+   {
+    "h": 14,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 15,
+    "t": -2,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 16,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 17,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 18,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 19,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 20,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 21,
+    "t": -3,
+    "p": 0,
+    "c": 77
+   },
+   {
+    "h": 22,
+    "t": -3,
+    "p": 0,
+    "c": 77
+   },
+   {
+    "h": 23,
+    "t": -3,
+    "p": 0,
+    "c": 77
+   },
+   {
+    "h": 0,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 1,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 2,
+    "t": -3,
+    "p": 0,
+    "c": 77
+   },
+   {
+    "h": 3,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 4,
+    "t": -3,
+    "p": 0,
+    "c": 45
+   },
+   {
+    "h": 5,
+    "t": -4,
+    "p": 0,
+    "c": 45
+   }
+  ],
+  "tage": [
+   {
+    "name": "Montag",
+    "icon": "schnee",
+    "text": "Schnee",
+    "max": -2,
+    "min": -4,
+    "details": "etwas Schnee · Wind 5 km/h · 1 h Sonne"
+   },
+   {
+    "name": "Dienstag",
+    "icon": "schnee",
+    "text": "Schnee, 93 %",
+    "max": -1,
+    "min": -3,
+    "details": "3 cm Schnee · Wind 10 km/h"
+   },
+   {
+    "name": "Mittwoch",
+    "icon": "schnee",
+    "text": "Schnee, 100 %",
+    "max": 1,
+    "min": -1,
+    "details": "8 cm Schnee · Wind 10 km/h"
+   }
+  ],
+  "max": -2,
+  "min": -5
+ },
+ "sonne": {
+  "auf": "7:43",
+  "unter": "16:11"
+ },
+ "muell": {
+  "termine": [
+   {
+    "datum": "Fr 11.12.",
+    "art": "Biotonne",
+    "hervor": true
+   },
+   {
+    "datum": "Fr 18.12.",
+    "art": "Restmüll",
+    "hervor": false
+   },
+   {
+    "datum": "Mi 23.12.",
+    "art": "Papiertonne",
+    "hervor": false
+   },
+   {
+    "datum": "Do 24.12.",
+    "art": "Biotonne",
+    "hervor": false
+   }
+  ],
+  "hinweis": null
+ },
+ "boerse": {
+  "stand": "Fr 4.12., 18:00",
+  "werte": [
+   {
+    "name": "DAX",
+    "kurs": "25.917",
+    "gruppe": "markt",
+    "aend": "+0,4 %",
+    "auf": true,
+    "verlauf": [
+     26437.669921875,
+     26325.009765625,
+     25820.359375,
+     26267.189453125,
+     26347.44921875,
+     26662.76953125,
+     26771.880859375,
+     26749.94921875,
+     26598.640625,
+     26045.369140625,
+     25736.240234375,
+     25463.810546875,
+     24802.779296875,
+     25337.26953125,
+     25017.810546875,
+     24702.130859375,
+     25215.51953125,
+     25441.240234375,
+     25373.6796875,
+     25558.80078125,
+     25801.240234375,
+     25812.6796875,
+     25917.05
+    ]
+   },
+   {
+    "name": "Dow Jones",
+    "kurs": "50.761",
+    "gruppe": "markt",
+    "aend": "−0,8 %",
+    "auf": false,
+    "verlauf": [
+     51523.05859375,
+     51285.73046875,
+     52389.75,
+     52231.890625,
+     52486.48828125,
+     52297.08984375,
+     52347.55078125,
+     51608.171875,
+     50759.421875,
+     50198.171875,
+     49097.05859375,
+     48147.328125,
+     49595.30859375,
+     50018.69921875,
+     50182.94921875,
+     50774.94140625,
+     50823.73046875,
+     50935.328125,
+     51257.3203125,
+     51156.87109375,
+     50760.79
+    ]
+   },
+   {
+    "name": "Nasdaq 100",
+    "kurs": "26.895",
+    "gruppe": "markt",
+    "aend": "−2,6 %",
+    "auf": false,
+    "verlauf": [
+     26629.810546875,
+     26989.990234375,
+     27907.630859375,
+     27740.7890625,
+     28374.25,
+     28289.189453125,
+     27943.740234375,
+     27197.150390625,
+     27001.779296875,
+     27116.259765625,
+     26517.05078125,
+     25028.98046875,
+     26746.099609375,
+     26214.169921875,
+     26046.900390625,
+     26726.390625,
+     27065.4296875,
+     27523.76953125,
+     27367.560546875,
+     27610.990234375,
+     26895.387
+    ]
+   },
+   {
+    "name": "Euro in Dollar",
+    "kurs": "1,0830",
+    "gruppe": "markt",
+    "aend": "−0,1 %",
+    "auf": false,
+    "verlauf": [
+     1.1207244396209717,
+     1.1234945058822632,
+     1.1228259801864624,
+     1.1147277355194092,
+     1.122246265411377,
+     1.1168941259384155,
+     1.1095207929611206,
+     1.1050212383270264,
+     1.1024872064590454,
+     1.0998196601867676,
+     1.0992876291275024,
+     1.0972011089324951,
+     1.0969723463058472,
+     1.097152829170227,
+     1.090809941291809,
+     1.0962268114089966,
+     1.097008466720581,
+     1.0972130298614502,
+     1.0933263301849365,
+     1.0882933139801025,
+     1.0858471393585205,
+     1.0844104290008545,
+     1.083
+    ]
+   },
+   {
+    "name": "Anthropic",
+    "kurs": "126,00 $",
+    "gruppe": "aktie",
+    "aend": "+4,1 %",
+    "auf": true,
+    "verlauf": [
+     97.16999816894531,
+     88.91000366210938,
+     87.63999938964844,
+     81.91000366210938,
+     82.79000091552734,
+     91.87999725341797,
+     106.44999694824219,
+     110.76000213623047,
+     111.77999877929688,
+     121.04000091552734,
+     126
+    ]
+   },
+   {
+    "name": "SpaceX",
+    "kurs": "132,01 $",
+    "gruppe": "aktie",
+    "aend": "−4,9 %",
+    "auf": false,
+    "verlauf": [
+     123.62000274658203,
+     134.27000427246094,
+     142.07000732421875,
+     143.08999633789062,
+     139.75,
+     139.94000244140625,
+     139.11000061035156,
+     137.36000061035156,
+     141.6999969482422,
+     143.5,
+     138.42999267578125,
+     127.79000091552734,
+     133.35000610351562,
+     125.80999755859375,
+     127.44000244140625,
+     133.58999633789062,
+     137.9199981689453,
+     137.5,
+     139.8699951171875,
+     138.74000549316406,
+     132.01
+    ]
+   }
+  ]
+ },
+ "news": [
+  {
+   "rubrik": "Politik",
+   "text": "Wadephul in China: Eine fast unbemerkte Kurskorrektur"
+  },
+  {
+   "rubrik": "Ausland",
+   "text": "Seeleute im Persischen Golf: Keine Aussicht auf Heimkehr"
+  },
+  {
+   "rubrik": "Sport",
+   "text": "Zu viele Nachlader - DSV-Frauen hoffen nur kurz"
+  },
+  {
+   "rubrik": "Politik",
+   "text": "\"Operationsplan Deutschland\": Wenn Panzer über die Autobahn rollen"
+  },
+  {
+   "rubrik": "Ausland",
+   "text": "Gemälde von TV-Maler Bob Ross versteigert"
+  },
+  {
+   "rubrik": "Sport",
+   "text": "Langlauf: Nächster starker Carl-Auftritt bei schwedischem Doppelsieg"
+  }
+ ],
+ "news_links": [
+  "https://www.tagesschau.de/inland/wadephul-reise-china-102.html",
+  "https://www.tagesschau.de/ausland/asien/hormus-lage-seeleute-100.html",
+  "https://www.sportschau.de/wintersport/biathlon/zu-viele-nachlader-dsv-frauen-hoffen-nur-kurz,staffel-frauen-hochfilzen-104.html",
+  "https://www.tagesschau.de/inland/nato-truppen-autobahnen-100.html",
+  "https://www.tagesschau.de/ausland/usa-bob-ross-bild-versteigert-tv-100.html",
+  "https://www.sportschau.de/wintersport/langlauf/naechster-starker-carl-auftritt-bei-schwedischem-doppelsieg,langlaufen-skiathlon-frauen-trondheim-100.html"
+ ],
+ "zitat": {
+  "text": "Erst kommt das Fressen, dann kommt die Moral.",
+  "autor": "Bertolt Brecht"
+ }
+}
