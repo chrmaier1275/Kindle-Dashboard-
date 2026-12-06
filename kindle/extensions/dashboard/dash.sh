@@ -24,6 +24,12 @@ NEU=/var/tmp/dashboard-neu.png
 LOG=/var/tmp/dashboard.log
 BESCHAEFTIGT=/var/tmp/dashboard.laeuft
 FBINK=/mnt/us/libkh/bin/fbink
+# Optional: GitHub-Token (nur Recht "Actions: Read and write" für dieses
+# Repository). Damit stößt der Kindle selbst das Erzeugen des nächsten
+# Bildes an, weil GitHubs Zeitplan oft stundenlang ausfällt.
+TOKEN_DATEI=$ORDNER/token.txt
+WORKFLOW="https://api.github.com/repos/chrmaier1275/Kindle-Dashboard-/actions/workflows/dashboard.yml/dispatches"
+ANGESTOSSEN=/var/tmp/dashboard.angestossen
 PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH
 
 log() {
@@ -49,7 +55,29 @@ zeichnen() {
   fi
 }
 
+# Neues Bild bei GitHub anfordern (höchstens alle 20 Minuten). Es ist beim
+# nächsten Aufwachen fertig; bis dahin wird das vorige Bild gezeigt.
+anstossen() {
+  [ -f "$TOKEN_DATEI" ] || return 0
+  if [ -f "$ANGESTOSSEN" ]; then
+    vorher=$(cat "$ANGESTOSSEN"); jetzt=$(date +%s)
+    [ $((jetzt - vorher)) -lt 1200 ] && return 0
+  fi
+  token=$(tr -d ' \r\n' < "$TOKEN_DATEI")
+  code=$(curl -sS -m 20 -o /dev/null -w "%{http_code}" -X POST \
+    -H "Accept: application/vnd.github+json" \
+    -H "Authorization: Bearer $token" \
+    -d '{"ref":"main"}' "$WORKFLOW" 2>>"$LOG")
+  if [ "$code" = "204" ]; then
+    date +%s > "$ANGESTOSSEN"
+    log "Neues Bild bei GitHub angefordert"
+  else
+    log "Anfordern bei GitHub fehlgeschlagen (Antwort $code)"
+  fi
+}
+
 laden() {
+  anstossen
   rm -f "$NEU"
   if curl -fsS -m 60 -o "$NEU" "$URL" 2>>"$LOG"; then
     groesse=$(wc -c < "$NEU")

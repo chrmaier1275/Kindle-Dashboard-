@@ -2,3 +2,4 @@ node_modules/
 out/
 *.ics
 kindle-erweiterung.zip
+token.txt
