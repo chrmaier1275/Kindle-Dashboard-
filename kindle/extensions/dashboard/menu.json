@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "name": "Dashboard",
+      "priority": 0,
+      "items": [
+        { "name": "1. Test: Bild einmal anzeigen", "priority": 1, "action": "/bin/sh", "params": "/mnt/us/extensions/dashboard/dash.sh einmal" },
+        { "name": "2. Dashboard dauerhaft starten", "priority": 2, "action": "/bin/sh", "params": "/mnt/us/extensions/dashboard/start.sh" }
+      ]
+    }
+  ]
+}
