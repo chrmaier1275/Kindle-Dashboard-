@@ -2,7 +2,7 @@ name: Dashboard bauen
 
 on:
   schedule:
-    # Uhrzeiten in UTC: etwa 5–23 Uhr deutscher Zeit, alle 30 Minuten
+    # Uhrzeiten in UTC: etwa 4–22 Uhr deutscher Zeit (nur Reserve, der Kindle fordert selbst an)
     - cron: "7,37 3-20 * * *"
   workflow_dispatch:   # Knopf "Run workflow" zum Starten von Hand
   push:
