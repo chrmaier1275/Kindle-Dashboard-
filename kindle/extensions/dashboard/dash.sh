@@ -15,7 +15,7 @@
 
 URL="https://chrmaier1275.github.io/Kindle-Dashboard-/dashboard.png"
 INTERVALL=1800
-ABHOLEN=150
+ABHOLEN=180
 RUHE_AB=22
 RUHE_BIS=4
 
@@ -102,7 +102,8 @@ ruhezeit() {
 
 laden() {
   rm -f "$NEU"
-  if curl -fsS -m 60 -o "$NEU" "$URL" 2>>"$LOG"; then
+  # Anhängsel ?t=… umgeht den Zwischenspeicher von GitHub Pages (bis 10 Min.)
+  if curl -fsS -m 60 -H "Cache-Control: no-cache" -o "$NEU" "$URL?t=$(date +%s)" 2>>"$LOG"; then
     groesse=$(wc -c < "$NEU")
     if [ "$groesse" -gt 5000 ]; then
       mv "$NEU" "$BILD"
