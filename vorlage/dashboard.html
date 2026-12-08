@@ -48,11 +48,13 @@ td.c{text-align:right;font-weight:800;width:150px}
 .ak .k{font-size:27px;font-weight:600}
 .ak .v{font-size:40px;font-weight:800;font-stretch:108%;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ak .c{font-size:28px;margin-left:12px}
-.kal{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
-.kal>div{padding:4px 0 5px;border-bottom:2px solid #888}
-.kal .k{font-size:25px;font-weight:600;display:block}
-.kal .v{font-size:33px;font-weight:800;font-stretch:104%;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kal .w{font-size:27px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:20px;margin-top:2px}
+.mo .n{font-size:34px;font-weight:800;line-height:1.15}
+.mo .l{font-size:27px;font-weight:600;line-height:1.3}
+.mo .tg{display:flex;justify-content:space-between}
+.mo .t{display:flex;flex-direction:column;align-items:center;gap:3px;width:96px}
+.mo .t b{font-size:26px;font-weight:800}
+.mo .t i{font-style:normal;font-size:21px;font-weight:700;background:#000;color:#fff;padding:0 6px;margin-top:-2px}
 .qt{margin-top:10px;border-top:4px solid #000;padding-top:8px}
 .qt p{margin:0;font:italic 600 33px/1.3 Literata,Georgia,serif;text-wrap:balance}
 .qt cite{font:600 26px Archivo,sans-serif;white-space:nowrap;margin-left:12px}
@@ -69,6 +71,8 @@ td.c{text-align:right;font-weight:800;width:150px}
 
   <div class="sec" id="wetter"></div>
 
+  <div class="sec"><div class="lab">Mond</div><div class="mo" id="mond"></div></div>
+
   <div class="two">
     <div class="sec"><div class="lab">Müllabfuhr<span>ZAW</span></div><div id="muell"></div></div>
     <div class="sec"><div class="lab">Nächste Tage</div><div id="tage"></div></div>
@@ -76,7 +80,6 @@ td.c{text-align:right;font-weight:800;width:150px}
 
   <div class="sec"><div class="lab">Börse<span id="boerse-stand"></span></div><div id="boerse"></div></div>
 
-  <div class="sec"><div class="lab">Kalender<span>Bayern</span></div><div class="kal" id="kalender"></div></div>
 
   <div class="qt" id="zitat"></div>
 
@@ -170,17 +173,22 @@ window.DATEN = /*DATEN*/null;
       </div>`
     : `<div class="leer">Kurse gerade nicht abrufbar</div>`;
 
-  // Kalender
-  const K = D.kalender || {};
-  const kachel = (titel, e, leer) => {
-    const zusatz = e ? e.wann || e.aend || "" : leer;
-    return `<div><div class="v">${e ? esc(e.name || e.text) : "–"}</div><div class="w">${esc(titel)}${zusatz ? " · " + esc(zusatz) : ""}</div></div>`;
+  // Mond: beleuchteter Teil hell, unbeleuchteter dunkelgrau (Blick von der
+  // Nordhalbkugel: zunehmend rechts hell, abnehmend links hell)
+  const mondBild = (anteil, d) => {
+    const r = d / 2 - 3, c = d / 2, k = Math.cos(2 * Math.PI * anteil), rx = (r * Math.abs(k)).toFixed(2);
+    const zunehmend = anteil < 0.5, sichel = k > 0;
+    const aussen = zunehmend ? 1 : 0, innen = zunehmend ? (sichel ? 0 : 1) : (sichel ? 1 : 0);
+    const hell = anteil < 0.02 || anteil > 0.98 ? ""
+      : Math.abs(anteil - 0.5) < 0.02 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="#fff"/>`
+      : `<path d="M${c} ${c - r}A${r} ${r} 0 0 ${aussen} ${c} ${c + r}A${rx} ${r} 0 0 ${innen} ${c} ${c - r}Z" fill="#fff"/>`;
+    return `<svg width="${d}" height="${d}" viewBox="0 0 ${d} ${d}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#5a5a5a"/>${hell}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#000" stroke-width="3"/></svg>`;
   };
-  $("kalender").innerHTML =
-    kachel("Feiertag", K.feiertag, "") +
-    kachel("Schulferien", K.ferien, "gerade nicht abrufbar") +
-    kachel("Tageslänge", K.tageslaenge, "gerade nicht abrufbar") +
-    kachel("Mond", K.mond, "");
+  const Mo = D.mond;
+  $("mond").innerHTML = Mo
+    ? `<div><div class="n">${esc(Mo.name)}</div><div class="l">${Mo.licht} % beleuchtet<br>Vollmond ${esc(Mo.vollmond)}</div></div>
+       <div class="tg">${Mo.tage.map((t) => `<div class="t">${mondBild(t.anteil, 70)}<b>${esc(t.name)}</b>${t.ereignis ? `<i>${esc(t.ereignis)}</i>` : ""}</div>`).join("")}</div>`
+    : "";
 
   // Zitat
   const Z = D.zitat;

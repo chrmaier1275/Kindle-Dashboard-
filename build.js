@@ -1,4 +1,4 @@
-// Kindle-Dashboard: holt Wetter, Börse, Kalender, Müllabfuhr und Zitat,
+// Kindle-Dashboard: holt Wetter, Börse, Mondphase, Müllabfuhr und Zitat,
 // setzt alles in vorlage/dashboard.html ein und speichert ein Graustufenbild
 // unter out/dashboard.png. Läuft automatisch über GitHub Actions.
 //
@@ -47,7 +47,6 @@ function beispiel(url, art) {
   let datei;
   if (u.host.includes("open-meteo")) datei = "open-meteo.json";
   else if (u.host.includes("yahoo")) datei = "yahoo-" + decodeURIComponent(u.pathname.split("/").pop()).replace(/[^A-Za-z0-9]/g, "_") + ".json";
-  else if (u.host.includes("openholidays")) datei = "schulferien.json";
   const text = fs.readFileSync(path.join(ORDNER, "test", "beispieldaten", datei), "utf8");
   return art === "json" ? JSON.parse(text) : text;
 }
@@ -128,21 +127,10 @@ async function wetter() {
       temp: Math.round(j.current.temperature_2m), text, icon, hinweis, stunden, tage,
       max: Math.round(T.temperature_2m_max[0]), min: Math.round(T.temperature_2m_min[0])
     },
-    sonne: { auf: ohneNull(T.sunrise[0].slice(11, 16)), unter: ohneNull(T.sunset[0].slice(11, 16)) },
-    tageslaenge: tageslaenge(T)
+    sonne: { auf: ohneNull(T.sunrise[0].slice(11, 16)), unter: ohneNull(T.sunset[0].slice(11, 16)) }
   };
 }
 
-// Tageslänge heute und Änderung bis morgen (aus Sonnenauf- und -untergang)
-function tageslaenge(T) {
-  const min = (i) => (new Date(T.sunset[i] + ":00Z") - new Date(T.sunrise[i] + ":00Z")) / 60000;
-  const heute = Math.round(min(0)), morgen = Math.round(min(1));
-  const d = morgen - heute;
-  return {
-    text: `${Math.floor(heute / 60)} h ${heute % 60} min`,
-    aend: d === 0 ? "morgen gleich lang" : `morgen ${d > 0 ? "+" : "−"}${Math.abs(d)} min`
-  };
-}
 
 // ---------- Börse (Yahoo Finance, Tageskurse des letzten Monats) ----------
 const prozent = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %";
@@ -181,49 +169,9 @@ async function boerse() {
   return werte.every((w) => w.kurs === "–") ? null : { stand, werte };
 }
 
-// ---------- Kalender: Feiertage (Bayern), Schulferien, Mond ----------
-function ostersonntag(j) {
-  const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4;
-  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const monat = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(Date.UTC(j, monat - 1, tag, 12));
-}
+// ---------- Mond ----------
 const schluesselUTC = (d) => d.toISOString().slice(0, 10);
-function feiertageBayern(j) {
-  const o = ostersonntag(j), plus = (n) => schluesselUTC(new Date(o.getTime() + n * 864e5));
-  return [
-    [`${j}-01-01`, "Neujahr"], [`${j}-01-06`, "Heilige Drei Könige"], [plus(-2), "Karfreitag"], [plus(1), "Ostermontag"],
-    [`${j}-05-01`, "Tag der Arbeit"], [plus(39), "Christi Himmelfahrt"], [plus(50), "Pfingstmontag"], [plus(60), "Fronleichnam"],
-    [`${j}-08-15`, "Mariä Himmelfahrt"], [`${j}-10-03`, "Tag der Deutschen Einheit"], [`${j}-11-01`, "Allerheiligen"],
-    [`${j}-12-25`, "1. Weihnachtstag"], [`${j}-12-26`, "2. Weihnachtstag"]
-  ].sort((a, b) => a[0].localeCompare(b[0]));
-}
-const inTagen = (n) => (n === 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`);
 const datumKurz = (k) => `${wochentagKurz(k)} ${tagMonat(k)}`;
-
-function feiertag() {
-  const heute = tagSchluessel(JETZT), j = Number(heute.slice(0, 4));
-  const [k, name] = [...feiertageBayern(j), ...feiertageBayern(j + 1)].find(([d]) => d >= heute);
-  return { name, wann: `${datumKurz(k)} · ${inTagen(tageZwischen(heute, k))}` };
-}
-
-async function schulferien() {
-  const heute = tagSchluessel(JETZT);
-  const bis = `${Number(heute.slice(0, 4)) + 1}${heute.slice(4)}`;
-  const liste = await holen("https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY" +
-    `&languageIsoCode=DE&validFrom=${heute}&validTo=${bis}`, "json");
-  const ferien = liste
-    .map((f) => ({ von: f.startDate, bis: f.endDate, name: (f.name.find((n) => n.language === "DE") || f.name[0]).text }))
-    .filter((f) => f.bis >= heute && tageZwischen(f.von, f.bis) >= 2)   // einzelne freie Tage auslassen
-    .sort((a, b) => a.von.localeCompare(b.von));
-  if (!ferien.length) throw new Error("keine Ferientermine");
-  const f = ferien[0];
-  return f.von <= heute
-    ? { name: f.name, wann: `jetzt · bis ${datumKurz(f.bis)}` }
-    : { name: f.name, wann: `ab ${datumKurz(f.von)}` };
-}
-
 // Mondphasen nach Meeus (Astronomische Algorithmen, Kap. 49), auf wenige Minuten genau
 function mondphase(k) {
   const voll = k % 1 !== 0, T = k / 1236.85, rad = Math.PI / 180, E = 1 - 0.002516 * T;
@@ -238,19 +186,31 @@ function mondphase(k) {
     + 0.00038 * E * Math.sin(M - 2 * F) - 0.00024 * E * Math.sin(2 * Mm - M) - 0.00017 * Math.sin(Om);
   return new Date((jde - 2440587.5) * 864e5);
 }
+// Mondphase heute und an den nächsten Tagen (Anteil 0…1 seit Neumond),
+// beleuchteter Anteil und der nächste Voll- bzw. Neumond
 function mond() {
   const heute = tagSchluessel(JETZT);
   const k0 = Math.floor((JETZT.getTime() / 864e5 + 2440587.5 - 2451550.09766) / 29.530588861) - 1;
-  const termine = [];
-  for (let k = k0; k < k0 + 4; k += 0.5) termine.push({ voll: k % 1 !== 0, tag: tagSchluessel(mondphase(k)) });
-  const naechster = termine.find((t) => t.tag >= heute);
-  const art = naechster.voll ? "Vollmond" : "Neumond";
-  if (naechster.tag === heute) return { name: `${art} heute`, wann: "" };
-  const voll = termine.find((t) => t.voll && t.tag > heute);
-  return {
-    name: naechster.voll ? "Zunehmender Mond" : "Abnehmender Mond",
-    wann: `Vollmond ${datumKurz(voll.tag)}${naechster.voll ? " · " + inTagen(tageZwischen(heute, voll.tag)) : ""}`
+  const zeiten = [];
+  for (let k = k0; k < k0 + 5; k += 0.5) zeiten.push({ voll: k % 1 !== 0, zeit: mondphase(k), tag: tagSchluessel(mondphase(k)) });
+  const neu = zeiten.filter((z) => !z.voll);
+  const anteilAm = (t) => {
+    const i = neu.findIndex((z) => z.zeit > t);
+    return (t - neu[i - 1].zeit) / (neu[i].zeit - neu[i - 1].zeit);
   };
+  const ereignis = (k) => { const z = zeiten.find((x) => x.tag === k); return z ? (z.voll ? "Vollmond" : "Neumond") : null; };
+  const anteil = anteilAm(JETZT);
+  const licht = Math.round((1 - Math.cos(2 * Math.PI * anteil)) / 2 * 100);
+  const name = ereignis(heute) || (anteil < 0.5 ? "Zunehmend" : "Abnehmend");
+  const tage = [];
+  for (let i = 0; i < 7; i++) {
+    const k = schluesselUTC(new Date(ausSchluessel(heute).getTime() + i * 864e5));
+    // abends um 21 Uhr, wenn man den Mond sieht
+    const t = new Date(k + "T20:00:00Z");
+    tage.push({ name: i === 0 ? "Heute" : wochentagKurz(k), anteil: Math.round(anteilAm(t) * 1000) / 1000, ereignis: ereignis(k) });
+  }
+  const voll = zeiten.find((z) => z.voll && z.tag > heute);
+  return { name, licht, anteil: Math.round(anteil * 1000) / 1000, tage, vollmond: datumKurz(voll.tag) };
 }
 
 // ---------- Müllabfuhr (daten/muell.json, aus dem ZAW-Kalender) ----------
@@ -287,10 +247,9 @@ async function sicher(name, fn, ersatz) {
 async function main() {
   const heute = tagSchluessel(JETZT);
   const naechstes = new Date(JETZT.getTime() + CFG.aktualisierung_minuten * 60000);
-  const [w, b, ferien] = await Promise.all([
-    sicher("Wetter", wetter, { wetter: null, sonne: null, tageslaenge: null }),
-    sicher("Börse", boerse, null),
-    sicher("Schulferien", schulferien, null)
+  const [w, b] = await Promise.all([
+    sicher("Wetter", wetter, { wetter: null, sonne: null }),
+    sicher("Börse", boerse, null)
   ]);
   const daten = {
     tag: wochentagLang(heute),
@@ -302,7 +261,7 @@ async function main() {
     sonne: w.sonne,
     muell: muell(),
     boerse: b,
-    kalender: { feiertag: feiertag(), ferien, tageslaenge: w.tageslaenge, mond: mond() },
+    mond: mond(),
     zitat: zitat()
   };
 
