@@ -1,0 +1,5 @@
+[
+ {"id":"a1","startDate":"2026-11-18","endDate":"2026-11-18","type":"School","name":[{"language":"DE","text":"Buß- und Bettag"}],"nationwide":false},
+ {"id":"a2","startDate":"2026-12-24","endDate":"2027-01-08","type":"School","name":[{"language":"DE","text":"Weihnachtsferien"}],"nationwide":false},
+ {"id":"a3","startDate":"2027-02-15","endDate":"2027-02-19","type":"School","name":[{"language":"DE","text":"Frühjahrsferien"}],"nationwide":false}
+]

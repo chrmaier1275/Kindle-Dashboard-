@@ -1,4 +1,4 @@
-// Kindle-Dashboard: holt Wetter, Börse, Nachrichten, Müllabfuhr und Zitat,
+// Kindle-Dashboard: holt Wetter, Börse, Kalender, Müllabfuhr und Zitat,
 // setzt alles in vorlage/dashboard.html ein und speichert ein Graustufenbild
 // unter out/dashboard.png. Läuft automatisch über GitHub Actions.
 //
@@ -47,9 +47,7 @@ function beispiel(url, art) {
   let datei;
   if (u.host.includes("open-meteo")) datei = "open-meteo.json";
   else if (u.host.includes("yahoo")) datei = "yahoo-" + decodeURIComponent(u.pathname.split("/").pop()).replace(/[^A-Za-z0-9]/g, "_") + ".json";
-  else if (u.host.includes("sportschau")) datei = "sportschau.xml";
-  else if (u.pathname.includes("/ausland/")) datei = "tagesschau-ausland.xml";
-  else datei = "tagesschau.xml";
+  else if (u.host.includes("openholidays")) datei = "schulferien.json";
   const text = fs.readFileSync(path.join(ORDNER, "test", "beispieldaten", datei), "utf8");
   return art === "json" ? JSON.parse(text) : text;
 }
@@ -130,7 +128,19 @@ async function wetter() {
       temp: Math.round(j.current.temperature_2m), text, icon, hinweis, stunden, tage,
       max: Math.round(T.temperature_2m_max[0]), min: Math.round(T.temperature_2m_min[0])
     },
-    sonne: { auf: ohneNull(T.sunrise[0].slice(11, 16)), unter: ohneNull(T.sunset[0].slice(11, 16)) }
+    sonne: { auf: ohneNull(T.sunrise[0].slice(11, 16)), unter: ohneNull(T.sunset[0].slice(11, 16)) },
+    tageslaenge: tageslaenge(T)
+  };
+}
+
+// Tageslänge heute und Änderung bis morgen (aus Sonnenauf- und -untergang)
+function tageslaenge(T) {
+  const min = (i) => (new Date(T.sunset[i] + ":00Z") - new Date(T.sunrise[i] + ":00Z")) / 60000;
+  const heute = Math.round(min(0)), morgen = Math.round(min(1));
+  const d = morgen - heute;
+  return {
+    text: `${Math.floor(heute / 60)} h ${heute % 60} min`,
+    aend: d === 0 ? "morgen gleich lang" : `morgen ${d > 0 ? "+" : "−"}${Math.abs(d)} min`
   };
 }
 
@@ -171,54 +181,76 @@ async function boerse() {
   return werte.every((w) => w.kurs === "–") ? null : { stand, werte };
 }
 
-// ---------- Nachrichten (RSS) ----------
-function entities(s) {
-  return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
-    .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+// ---------- Kalender: Feiertage (Bayern), Schulferien, Mond ----------
+function ostersonntag(j) {
+  const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const monat = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(j, monat - 1, tag, 12));
 }
-const NEWS_LINKS = []; // nur zur Kontrolle in out/daten.json
+const schluesselUTC = (d) => d.toISOString().slice(0, 10);
+function feiertageBayern(j) {
+  const o = ostersonntag(j), plus = (n) => schluesselUTC(new Date(o.getTime() + n * 864e5));
+  return [
+    [`${j}-01-01`, "Neujahr"], [`${j}-01-06`, "Heilige Drei Könige"], [plus(-2), "Karfreitag"], [plus(1), "Ostermontag"],
+    [`${j}-05-01`, "Tag der Arbeit"], [plus(39), "Christi Himmelfahrt"], [plus(50), "Pfingstmontag"], [plus(60), "Fronleichnam"],
+    [`${j}-08-15`, "Mariä Himmelfahrt"], [`${j}-10-03`, "Tag der Deutschen Einheit"], [`${j}-11-01`, "Allerheiligen"],
+    [`${j}-12-25`, "1. Weihnachtstag"], [`${j}-12-26`, "2. Weihnachtstag"]
+  ].sort((a, b) => a[0].localeCompare(b[0]));
+}
+const inTagen = (n) => (n === 0 ? "heute" : n === 1 ? "morgen" : `in ${n} Tagen`);
+const datumKurz = (k) => `${wochentagKurz(k)} ${tagMonat(k)}`;
 
-// Meldungen eines Feeds, ohne Videos, Sendungen und Schaltgespräche
-async function feed(url) {
-  const xml = await holen(url, "text");
-  const liste = [];
-  for (const m of xml.matchAll(/<item\b[\s\S]*?<\/item>/g)) {
-    const roh = m[0].match(/<title>([\s\S]*?)<\/title>/);
-    const link = ((m[0].match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "").trim();
-    if (!roh) continue;
-    const t = entities(roh[1]);
-    if (!t) continue;
-    if (/multimedia|video|audio|livestream|podcast|liveticker/i.test(link)) continue;
-    if (/^(jetzt )?live\b/i.test(t)) continue;
-    if (/^(tagesschau|tagesthemen|nachtmagazin|tagesschau24|sportschau)\b/i.test(t)) continue;
-    if (/^[^,]{3,40}, [^,]{2,40}, (über|zu|zur|zum) /.test(t)) continue;
-    liste.push({ t, link });
-    if (liste.length >= 6) break;
-  }
-  return liste;
+function feiertag() {
+  const heute = tagSchluessel(JETZT), j = Number(heute.slice(0, 4));
+  const [k, name] = [...feiertageBayern(j), ...feiertageBayern(j + 1)].find(([d]) => d >= heute);
+  return { name, wann: `${datumKurz(k)} · ${inTagen(tageZwischen(heute, k))}` };
 }
 
-// Rubriken im Wechsel: Politik, Ausland, Sport, Politik, Ausland, Sport …
-async function nachrichten() {
-  const rubriken = await Promise.all(CFG.nachrichten.map(async (r) => {
-    try { return { rubrik: r.rubrik, liste: await feed(r.url) }; }
-    catch (e) { console.warn(`Nachrichten ${r.rubrik}: ${e.message}`); return { rubrik: r.rubrik, liste: [] }; }
-  }));
-  const news = [], gesehen = new Set();
-  for (let runde = 0; runde < 6 && news.length < 6; runde++) {
-    for (const r of rubriken) {
-      const eintrag = r.liste.filter((x) => !gesehen.has(x.t))[0];
-      if (!eintrag || news.length >= 6) continue;
-      gesehen.add(eintrag.t);
-      news.push({ rubrik: r.rubrik, text: eintrag.t });
-      NEWS_LINKS.push(eintrag.link);
-    }
-  }
-  if (!news.length) throw new Error("keine Meldungen");
-  return news;
+async function schulferien() {
+  const heute = tagSchluessel(JETZT);
+  const bis = `${Number(heute.slice(0, 4)) + 1}${heute.slice(4)}`;
+  const liste = await holen("https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY" +
+    `&languageIsoCode=DE&validFrom=${heute}&validTo=${bis}`, "json");
+  const ferien = liste
+    .map((f) => ({ von: f.startDate, bis: f.endDate, name: (f.name.find((n) => n.language === "DE") || f.name[0]).text }))
+    .filter((f) => f.bis >= heute && tageZwischen(f.von, f.bis) >= 2)   // einzelne freie Tage auslassen
+    .sort((a, b) => a.von.localeCompare(b.von));
+  if (!ferien.length) throw new Error("keine Ferientermine");
+  const f = ferien[0];
+  return f.von <= heute
+    ? { name: f.name, wann: `jetzt · bis ${datumKurz(f.bis)}` }
+    : { name: f.name, wann: `ab ${datumKurz(f.von)}` };
+}
+
+// Mondphasen nach Meeus (Astronomische Algorithmen, Kap. 49), auf wenige Minuten genau
+function mondphase(k) {
+  const voll = k % 1 !== 0, T = k / 1236.85, rad = Math.PI / 180, E = 1 - 0.002516 * T;
+  const M = (2.5534 + 29.1053567 * k) * rad, Mm = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * rad;
+  const F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * rad, Om = (124.7746 - 1.56375588 * k) * rad;
+  let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T;
+  jde += (voll ? -0.40614 : -0.4072) * Math.sin(Mm) + (voll ? 0.17302 : 0.17241) * E * Math.sin(M)
+    + (voll ? 0.01614 : 0.01608) * Math.sin(2 * Mm) + (voll ? 0.01043 : 0.01039) * Math.sin(2 * F)
+    + (voll ? 0.00734 : 0.00739) * E * Math.sin(Mm - M) - (voll ? 0.00515 : 0.00514) * E * Math.sin(Mm + M)
+    + (voll ? 0.00209 : 0.00208) * E * E * Math.sin(2 * M) - 0.00111 * Math.sin(Mm - 2 * F) - 0.00057 * Math.sin(Mm + 2 * F)
+    + 0.00056 * E * Math.sin(2 * Mm + M) - 0.00042 * Math.sin(3 * Mm) + 0.00042 * E * Math.sin(M + 2 * F)
+    + 0.00038 * E * Math.sin(M - 2 * F) - 0.00024 * E * Math.sin(2 * Mm - M) - 0.00017 * Math.sin(Om);
+  return new Date((jde - 2440587.5) * 864e5);
+}
+function mond() {
+  const heute = tagSchluessel(JETZT);
+  const k0 = Math.floor((JETZT.getTime() / 864e5 + 2440587.5 - 2451550.09766) / 29.530588861) - 1;
+  const termine = [];
+  for (let k = k0; k < k0 + 4; k += 0.5) termine.push({ voll: k % 1 !== 0, tag: tagSchluessel(mondphase(k)) });
+  const naechster = termine.find((t) => t.tag >= heute);
+  const art = naechster.voll ? "Vollmond" : "Neumond";
+  if (naechster.tag === heute) return { name: `${art} heute`, wann: "" };
+  const voll = termine.find((t) => t.voll && t.tag > heute);
+  return {
+    name: naechster.voll ? "Zunehmender Mond" : "Abnehmender Mond",
+    wann: `Vollmond ${datumKurz(voll.tag)}${naechster.voll ? " · " + inTagen(tageZwischen(heute, voll.tag)) : ""}`
+  };
 }
 
 // ---------- Müllabfuhr (daten/muell.json, aus dem ZAW-Kalender) ----------
@@ -255,10 +287,10 @@ async function sicher(name, fn, ersatz) {
 async function main() {
   const heute = tagSchluessel(JETZT);
   const naechstes = new Date(JETZT.getTime() + CFG.aktualisierung_minuten * 60000);
-  const [w, b, n] = await Promise.all([
-    sicher("Wetter", wetter, { wetter: null, sonne: null }),
+  const [w, b, ferien] = await Promise.all([
+    sicher("Wetter", wetter, { wetter: null, sonne: null, tageslaenge: null }),
     sicher("Börse", boerse, null),
-    sicher("Nachrichten", nachrichten, [])
+    sicher("Schulferien", schulferien, null)
   ]);
   const daten = {
     tag: wochentagLang(heute),
@@ -270,8 +302,7 @@ async function main() {
     sonne: w.sonne,
     muell: muell(),
     boerse: b,
-    news: n,
-    news_links: NEWS_LINKS,
+    kalender: { feiertag: feiertag(), ferien, tageslaenge: w.tageslaenge, mond: mond() },
     zitat: zitat()
   };
 

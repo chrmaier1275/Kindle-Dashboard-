@@ -10,53 +10,54 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:#fff}
 #scr{width:1072px;height:1448px;overflow:hidden;background:#fff;color:#000;font-family:Archivo,sans-serif;
-  padding:30px 52px 26px;display:flex;flex-direction:column}
-.hd{display:flex;justify-content:space-between;align-items:flex-end;border-top:10px solid #000;padding-top:14px}
+  padding:22px 52px 22px;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-top:10px solid #000;padding-top:10px}
 .day{font-size:56px;font-weight:800;font-stretch:112%;line-height:1}
-.date{font-size:30px;margin-top:6px}
+.date{font-size:36px;font-weight:600;margin-top:6px}
 .sun{text-align:right}
 .sun .z{display:flex;align-items:center;gap:12px;justify-content:flex-end;font-size:40px;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}
-.sun .s{font-size:22px;color:#333;margin-top:4px}
-.sec{border-top:4px solid #000;margin-top:14px;padding-top:6px}
-.lab{font-size:24px;font-weight:700;display:flex;justify-content:space-between;gap:20px}
-.lab span{font-weight:400;color:#444;white-space:nowrap}
+.sun .s{font-size:26px;margin-top:4px}
+.sec{border-top:4px solid #000;margin-top:12px;padding-top:5px}
+.lab{font-size:28px;font-weight:800;display:flex;justify-content:space-between;gap:20px}
+.lab span{font-weight:500;white-space:nowrap}
 .wx{display:grid;grid-template-columns:340px 1fr;gap:22px;margin-top:6px}
 .now{display:flex;align-items:center;gap:14px}
-.temp{font-size:128px;font-weight:800;font-stretch:112%;line-height:.9;letter-spacing:-4px}
-.cond{font-size:26px;line-height:1.25;margin-top:6px}
-.cond b{font-size:28px}
-.warn{margin-top:10px;background:#000;color:#fff;font-size:26px;font-weight:700;padding:4px 12px;display:inline-block;white-space:nowrap}
+.temp{font-size:118px;font-weight:800;font-stretch:112%;line-height:.9;letter-spacing:-4px}
+.cond{font-size:31px;font-weight:600;line-height:1.25;margin-top:6px}
+.cond b{font-size:34px;font-weight:800}
+.warn{margin-top:10px;background:#000;color:#fff;font-size:31px;font-weight:700;padding:4px 12px;display:inline-block;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:44px}
-.row{display:grid;grid-template-columns:150px 1fr;align-items:center;font-size:28px;padding:6px 0;border-bottom:2px solid #bbb;white-space:nowrap}
+.row{display:grid;grid-template-columns:170px 1fr;align-items:center;font-size:33px;font-weight:600;padding:7px 0;border-bottom:2px solid #888;white-space:nowrap}
 .row .d{font-weight:800;font-variant-numeric:tabular-nums}
 .row.hot{background:#000;color:#fff;margin:4px -10px 0;padding:6px 10px;border:0}
-.drow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;padding:6px 0 7px;border-bottom:2px solid #bbb}
+.drow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;padding:4px 0 5px;border-bottom:2px solid #888}
 .drow svg{margin-top:4px}
 .drow .k{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.drow .n{font-size:26px;font-weight:700;line-height:1.15}
-.drow .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.drow .t{font-size:22px;line-height:1.25;color:#222}
-.drow .x{font-size:22px;line-height:1.25;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hint{font-size:22px;margin-top:8px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:26px;font-variant-numeric:tabular-nums}
-td{padding:2px 0;border-bottom:2px solid #bbb;white-space:nowrap}
+.drow .n{font-size:31px;font-weight:800;line-height:1.15}
+.drow .v{font-size:33px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.drow .t{font-size:27px;font-weight:600;line-height:1.25}
+.drow .x{font-size:26px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{font-size:27px;margin-top:8px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:31px;font-weight:600;font-variant-numeric:tabular-nums}
+td{padding:2px 0;border-bottom:2px solid #888;white-space:nowrap}
 td.n{text-align:right}
-td.c{text-align:right;font-weight:800;width:140px}
+td.c{text-align:right;font-weight:800;width:150px}
 .bx{display:grid;grid-template-columns:1fr 1fr;gap:44px}
-.sub{font-size:21px;color:#444;margin:2px 0 2px}
-.ak{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:2px solid #bbb}
-.ak .k{font-size:22px;color:#333}
-.ak .v{font-size:36px;font-weight:800;font-stretch:108%;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ak .c{font-size:24px;margin-left:12px}
-.news li b{display:inline-block;min-width:122px}
-.news{margin:4px 0 0;padding:0;list-style:none}
-.news li{font-size:26px;line-height:1.25;padding:5px 0 5px 26px;border-bottom:2px solid #bbb;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.news li::before{content:"";position:absolute;left:0;top:15px;width:12px;height:12px;background:#000}
-.qt{margin-top:12px;border-top:4px solid #000;padding-top:12px}
-.qt p{margin:0;font:italic 500 29px/1.3 Literata,Georgia,serif;text-wrap:balance}
-.qt cite{font:400 22px Archivo,sans-serif;color:#333;white-space:nowrap;margin-left:12px}
-.ft{margin-top:auto;display:flex;justify-content:space-between;gap:20px;font-size:20px;color:#444;border-top:2px solid #000;padding-top:8px}
-.leer{font-size:24px;color:#444;padding:10px 0}
+.sub{font-size:25px;font-weight:600;margin:2px 0 2px}
+.ak{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:2px solid #888}
+.ak .k{font-size:27px;font-weight:600}
+.ak .v{font-size:40px;font-weight:800;font-stretch:108%;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ak .c{font-size:28px;margin-left:12px}
+.kal{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
+.kal>div{padding:4px 0 5px;border-bottom:2px solid #888}
+.kal .k{font-size:25px;font-weight:600;display:block}
+.kal .v{font-size:33px;font-weight:800;font-stretch:104%;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kal .w{font-size:27px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt{margin-top:10px;border-top:4px solid #000;padding-top:8px}
+.qt p{margin:0;font:italic 600 33px/1.3 Literata,Georgia,serif;text-wrap:balance}
+.qt cite{font:600 26px Archivo,sans-serif;white-space:nowrap;margin-left:12px}
+.ft{margin-top:auto;display:flex;justify-content:space-between;gap:20px;white-space:nowrap;font-size:24px;font-weight:500;border-top:2px solid #000;padding-top:8px}
+.leer{font-size:28px;padding:10px 0}
 </style>
 </head>
 <body>
@@ -75,11 +76,11 @@ td.c{text-align:right;font-weight:800;width:140px}
 
   <div class="sec"><div class="lab">Börse<span id="boerse-stand"></span></div><div id="boerse"></div></div>
 
-  <div class="sec"><div class="lab">Nachrichten<span>tagesschau.de · sportschau.de</span></div><ul class="news" id="news"></ul></div>
+  <div class="sec"><div class="lab">Kalender<span>Bayern</span></div><div class="kal" id="kalender"></div></div>
 
   <div class="qt" id="zitat"></div>
 
-  <div class="ft"><span id="stand"></span><span>Wetter: Open-Meteo · Kurse: Yahoo Finance</span></div>
+  <div class="ft"><span id="stand"></span><span>Open-Meteo · Yahoo Finance</span></div>
 </div>
 
 <script>
@@ -108,9 +109,9 @@ window.DATEN = /*DATEN*/null;
   $("tag").textContent = D.tag;
   $("datum").textContent = D.datum;
   $("sonne").innerHTML = D.sonne
-    ? `<div class="z">${icon("sonne", 44)}${esc(D.sonne.auf)} – ${esc(D.sonne.unter)}</div><div class="s">Sonnenaufgang und -untergang</div>`
+    ? `<div class="z">${icon("sonne", 44)}${esc(D.sonne.auf)} – ${esc(D.sonne.unter)}</div>`
     : "";
-  $("stand").textContent = `Aktualisiert ${D.stand} · nächstes Update gegen ${D.naechstes}`;
+  $("stand").textContent = `Aktualisiert ${D.stand} · nächstes etwa ${D.naechstes}`;
 
   // Wetter
   const W = D.wetter;
@@ -119,7 +120,7 @@ window.DATEN = /*DATEN*/null;
       <div class="lab">Wetter<span>${esc(D.ort)} · nächste ${W.stunden.length} Stunden${W.stunden.some((h) => h.p > 0) ? " · Balken = Regen %" : ""}</span></div>
       <div class="wx">
         <div>
-          <div class="now">${icon(W.icon, 104)}<div class="temp">${zahl(W.temp)}°</div></div>
+          <div class="now">${icon(W.icon, 96)}<div class="temp">${zahl(W.temp)}°</div></div>
           <div class="cond"><b>${esc(W.text)}</b><br>max ${zahl(W.max)}° · min ${zahl(W.min)}°</div>
           ${W.hinweis ? `<div class="warn">${esc(W.hinweis)}</div>` : ""}
         </div>
@@ -134,9 +135,9 @@ window.DATEN = /*DATEN*/null;
     s += `<polyline points="${S.map((h, i) => x(i) + "," + y(h.t)).join(" ")}" fill="none" stroke="#000" stroke-width="5" stroke-linejoin="round"/>`;
     S.forEach((h, i) => {
       if (i % 3 !== 0) return;
-      s += `<circle cx="${x(i)}" cy="${y(h.t)}" r="6" fill="#000"/><text x="${x(i)}" y="${y(h.t) - 14}" text-anchor="middle" font-size="24" font-weight="800" font-family="Archivo" stroke="#fff" stroke-width="6" paint-order="stroke">${zahl(h.t)}°</text>`;
+      s += `<circle cx="${x(i)}" cy="${y(h.t)}" r="6" fill="#000"/><text x="${x(i)}" y="${y(h.t) - 14}" text-anchor="middle" font-size="28" font-weight="800" font-family="Archivo" stroke="#fff" stroke-width="6" paint-order="stroke">${zahl(h.t)}°</text>`;
       const rand = i === S.length - 1;
-      s += `<text x="${rand ? R : x(i)}" y="${bot + 30}" text-anchor="${rand ? "end" : "middle"}" font-size="22" font-family="Archivo">${esc(h.h)}:00</text>`;
+      s += `<text x="${rand ? R : x(i)}" y="${bot + 30}" text-anchor="${rand ? "end" : "middle"}" font-size="26" font-weight="600" font-family="Archivo">${esc(h.h)}:00</text>`;
     });
     $("kurve").innerHTML = s;
     $("tage").innerHTML = W.tage.map((t) => `<div class="drow">${icon(t.icon, 48)}<div><div class="k"><span class="n">${esc(t.name)}</span><span class="v">${zahl(t.max)}° / ${zahl(t.min)}°</span></div><div class="t">${esc(t.text)}</div>${t.details ? `<div class="x">${esc(t.details)}</div>` : ""}</div></div>`).join("");
@@ -156,32 +157,42 @@ window.DATEN = /*DATEN*/null;
   $("boerse-stand").textContent = B && B.stand ? `Stand ${B.stand}` : "";
   const spark = (v) => {
     if (!v || v.length < 2) return "";
-    const mn = Math.min(...v), mx = Math.max(...v), dx = 156 / (v.length - 1);
-    return `<svg width="160" height="40"><polyline points="${v.map((q, i) => (2 + i * dx).toFixed(1) + "," + (33 - (q - mn) / (mx - mn || 1) * 30).toFixed(1)).join(" ")}" fill="none" stroke="#000" stroke-width="3"/></svg>`;
+    const mn = Math.min(...v), mx = Math.max(...v), dx = 116 / (v.length - 1);
+    return `<svg width="120" height="40"><polyline points="${v.map((q, i) => (2 + i * dx).toFixed(1) + "," + (33 - (q - mn) / (mx - mn || 1) * 30).toFixed(1)).join(" ")}" fill="none" stroke="#000" stroke-width="3"/></svg>`;
   };
   const pfeil = (w) => (w.aend ? (w.auf ? "▲ " : "▼ ") + esc(w.aend) : "");
   const markt = B ? B.werte.filter((w) => w.gruppe !== "aktie") : [];
   const aktie = B ? B.werte.filter((w) => w.gruppe === "aktie") : [];
   $("boerse").innerHTML = B
     ? `<div class="bx">
-        <div><div class="sub">Märkte</div><table>${markt.map((w) => `<tr><td>${esc(w.name)}</td><td class="n">${esc(w.kurs)}</td><td class="c">${pfeil(w)}</td></tr>`).join("")}</table></div>
-        <div><div class="sub">Aktien</div>${aktie.map((w) => `<div class="ak"><div><div class="k">${esc(w.name)}</div><div class="v">${esc(w.kurs)}<span class="c">${pfeil(w)}</span></div></div>${spark(w.verlauf)}</div>`).join("")}</div>
+        <div><table>${markt.map((w) => `<tr><td>${esc(w.name)}</td><td class="n">${esc(w.kurs)}</td><td class="c">${pfeil(w)}</td></tr>`).join("")}</table></div>
+        <div>${aktie.map((w) => `<div class="ak"><div><div class="k">${esc(w.name)}</div><div class="v">${esc(w.kurs)}<span class="c">${pfeil(w)}</span></div></div>${spark(w.verlauf)}</div>`).join("")}</div>
       </div>`
     : `<div class="leer">Kurse gerade nicht abrufbar</div>`;
 
-  // Nachrichten
-  $("news").innerHTML = D.news.length ? D.news.map((n) => `<li><b>${esc(n.rubrik)}</b>${esc(n.text)}</li>`).join("") : `<div class="leer">Nachrichten gerade nicht abrufbar</div>`;
+  // Kalender
+  const K = D.kalender || {};
+  const kachel = (titel, e, leer) => {
+    const zusatz = e ? e.wann || e.aend || "" : leer;
+    return `<div><div class="v">${e ? esc(e.name || e.text) : "–"}</div><div class="w">${esc(titel)}${zusatz ? " · " + esc(zusatz) : ""}</div></div>`;
+  };
+  $("kalender").innerHTML =
+    kachel("Feiertag", K.feiertag, "") +
+    kachel("Schulferien", K.ferien, "gerade nicht abrufbar") +
+    kachel("Tageslänge", K.tageslaenge, "gerade nicht abrufbar") +
+    kachel("Mond", K.mond, "");
 
   // Zitat
   const Z = D.zitat;
   const [auf, zu] = Z && Z.sprache === "en" ? ["“", "”"] : ["„", "“"];
   $("zitat").innerHTML = Z ? `<p>${esc(auf + Z.text + zu)}<cite>– ${esc(Z.autor)}</cite></p>` : "";
 
-  // Passt alles auf den Bildschirm? Sonst Nachrichten von hinten kürzen.
+  // Passt alles auf den Bildschirm? Sonst zuerst die Detailzeilen der
+  // nächsten Tage, dann das Zitat weglassen.
   document.fonts.ready.then(() => {
     const scr = $("scr"), voll = () => scr.scrollHeight > scr.clientHeight;
-    const liste = $("news");
-    while (voll() && liste.children.length > 1) liste.lastElementChild.remove();
+    for (const x of [...document.querySelectorAll(".drow .x")].reverse()) { if (!voll()) break; x.remove(); }
+    if (voll()) $("zitat").remove();
     window.FERTIG = true;
   });
 }

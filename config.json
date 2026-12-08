@@ -44,19 +44,5 @@
       "waehrung": "$",
       "gruppe": "aktie"
     }
-  ],
-  "nachrichten": [
-    {
-      "rubrik": "Politik",
-      "url": "https://www.tagesschau.de/inland/index~rss2.xml"
-    },
-    {
-      "rubrik": "Ausland",
-      "url": "https://www.tagesschau.de/ausland/index~rss2.xml"
-    },
-    {
-      "rubrik": "Sport",
-      "url": "https://www.sportschau.de/index~rss2.xml"
-    }
   ]
 }
