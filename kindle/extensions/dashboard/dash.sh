@@ -8,14 +8,16 @@
 #   dash.sh dienst       läuft dauerhaft (vom Autostart aufgerufen)
 #
 # Im Schlafmodus zeigt der Kindle das Dashboard statt des Sperrbildschirms.
-# Er wacht alle INTERVALL Sekunden kurz auf, lädt das Bild neu und schläft
-# weiter. Nachts (RUHE_AB bis RUHE_BIS Uhr) wird nicht aktualisiert.
+# Er wacht alle INTERVALL Sekunden kurz auf, fordert bei GitHub ein neues
+# Bild an, wacht ABHOLEN Sekunden später nochmal auf, lädt es und schläft
+# weiter. Nachts (RUHE_AB bis RUHE_BIS Uhr deutscher Zeit) ist Pause.
 # Notbremse: Datei "AUS" in /mnt/us/extensions/dashboard anlegen.
 
 URL="https://chrmaier1275.github.io/Kindle-Dashboard-/dashboard.png"
 INTERVALL=1800
-RUHE_AB=23
-RUHE_BIS=5
+ABHOLEN=150
+RUHE_AB=22
+RUHE_BIS=4
 
 ORDNER=/mnt/us/extensions/dashboard
 BILD=/var/tmp/dashboard.png
@@ -30,6 +32,7 @@ FBINK=/mnt/us/libkh/bin/fbink
 TOKEN_DATEI=$ORDNER/token.txt
 WORKFLOW="https://api.github.com/repos/chrmaier1275/Kindle-Dashboard-/actions/workflows/dashboard.yml/dispatches"
 ANGESTOSSEN=/var/tmp/dashboard.angestossen
+ABHOLEN_MERKER=/var/tmp/dashboard.abholen
 PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH
 
 log() {
@@ -55,13 +58,13 @@ zeichnen() {
   fi
 }
 
-# Neues Bild bei GitHub anfordern (höchstens alle 20 Minuten). Es ist beim
-# nächsten Aufwachen fertig; bis dahin wird das vorige Bild gezeigt.
+# Neues Bild bei GitHub anfordern (höchstens alle 20 Minuten). Es ist nach
+# etwa 2 Minuten fertig; der Kindle wacht dann nochmal auf und holt es.
 anstossen() {
-  [ -f "$TOKEN_DATEI" ] || return 0
+  [ -f "$TOKEN_DATEI" ] || return 1
   if [ -f "$ANGESTOSSEN" ]; then
     vorher=$(cat "$ANGESTOSSEN"); jetzt=$(date +%s)
-    [ $((jetzt - vorher)) -lt 1200 ] && return 0
+    [ $((jetzt - vorher)) -lt 1200 ] && return 1
   fi
   token=$(tr -d ' \r\n' < "$TOKEN_DATEI")
   code=$(curl -sS -m 20 -o /dev/null -w "%{http_code}" -X POST \
@@ -70,14 +73,34 @@ anstossen() {
     -d '{"ref":"main"}' "$WORKFLOW" 2>>"$LOG")
   if [ "$code" = "204" ]; then
     date +%s > "$ANGESTOSSEN"
+    touch "$ABHOLEN_MERKER"
     log "Neues Bild bei GitHub angefordert"
-  else
-    log "Anfordern bei GitHub fehlgeschlagen (Antwort $code)"
+    return 0
   fi
+  log "Anfordern bei GitHub fehlgeschlagen (Antwort $code)"
+  return 1
+}
+
+# Deutsche Uhrzeit, unabhängig von der Zeitzone des Kindle-Systems.
+# Sommerzeit: letzter Sonntag im März bis letzter Sonntag im Oktober, 1 Uhr UTC.
+berlin_minuten() {
+  set -- $(date -u '+%m %d %w %H %M')
+  mo=${1#0}; tg=${2#0}; wt=$3; st=${4#0}; mi=${5#0}
+  letzter_so=$((31 - (wt + 31 - tg) % 7))
+  sommer=0
+  if [ "$mo" -gt 3 ] && [ "$mo" -lt 10 ]; then sommer=1
+  elif [ "$mo" -eq 3 ] && { [ "$tg" -gt "$letzter_so" ] || { [ "$tg" -eq "$letzter_so" ] && [ "$st" -ge 1 ]; }; }; then sommer=1
+  elif [ "$mo" -eq 10 ] && { [ "$tg" -lt "$letzter_so" ] || { [ "$tg" -eq "$letzter_so" ] && [ "$st" -lt 1 ]; }; }; then sommer=1
+  fi
+  echo $(( ((st + 1 + sommer) % 24) * 60 + mi ))
+}
+
+ruhezeit() {
+  h=$(( $(berlin_minuten) / 60 ))
+  [ "$h" -ge "$RUHE_AB" ] || [ "$h" -lt "$RUHE_BIS" ]
 }
 
 laden() {
-  anstossen
   rm -f "$NEU"
   if curl -fsS -m 60 -o "$NEU" "$URL" 2>>"$LOG"; then
     groesse=$(wc -c < "$NEU")
@@ -121,25 +144,39 @@ wlan_hand_aus() {
   wpa_cli -i wlan0 disconnect >/dev/null 2>&1
 }
 
-# Sekunden bis zum nächsten Aufwachen (nachts bis RUHE_BIS Uhr)
+# Sekunden bis zum nächsten Aufwachen
 naechstes() {
-  h=$(date +%H); m=$(date +%M); h=${h#0}; m=${m#0}
-  if [ "$h" -ge "$RUHE_AB" ] || [ "$h" -lt "$RUHE_BIS" ]; then
-    jetzt=$((h * 3600 + m * 60))
-    ziel=$((RUHE_BIS * 3600 + 600))
-    [ "$h" -ge "$RUHE_BIS" ] && ziel=$((ziel + 86400))
-    echo $((ziel - jetzt))
+  if [ -f "$ABHOLEN_MERKER" ]; then echo "$ABHOLEN"; return; fi
+  jetzt=$(berlin_minuten)
+  if [ $((jetzt / 60)) -ge "$RUHE_AB" ] || [ $((jetzt / 60)) -lt "$RUHE_BIS" ]; then
+    # bis RUHE_BIS Uhr schlafen
+    ziel=$((RUHE_BIS * 60))
+    [ "$jetzt" -ge "$ziel" ] && ziel=$((ziel + 1440))
+    echo $(( (ziel - jetzt) * 60 ))
   else
     echo "$INTERVALL"
   fi
 }
 
-# Nach dem Aufwachen durch den Wecker: WLAN an, laden, zeichnen, WLAN aus
+# Ein Durchgang: Entweder das angeforderte Bild abholen, oder ein neues
+# anfordern und solange das vorhandene (neueste) Bild zeigen.
+durchgang() {
+  if [ -f "$ABHOLEN_MERKER" ]; then
+    rm -f "$ABHOLEN_MERKER"
+  else
+    anstossen
+  fi
+  laden && schlaeft && zeichnen
+}
+
+# Nach dem Aufwachen durch den Wecker: WLAN an, Durchgang, WLAN aus
 aktualisieren_schlafend() {
   touch "$BESCHAEFTIGT"
   if wlan_hand_an; then
-    laden && schlaeft && zeichnen
+    durchgang
     wlan_hand_aus
+  else
+    rm -f "$ABHOLEN_MERKER"
   fi
   rm -f "$BESCHAEFTIGT"
 }
@@ -147,7 +184,7 @@ aktualisieren_schlafend() {
 # Beim Einschlafen mit bestehender WLAN-Verbindung
 aktualisieren_online() {
   touch "$BESCHAEFTIGT"
-  laden && schlaeft && zeichnen
+  durchgang
   rm -f "$BESCHAEFTIGT"
 }
 
@@ -180,11 +217,8 @@ dienst() {
         ;;
       wakeupFromSuspend)
         sleep 2
-        if schlaeft && [ ! -f "$BESCHAEFTIGT" ]; then
-          h=$(date +%H); h=${h#0}
-          if [ "$h" -lt "$RUHE_AB" ] && [ "$h" -ge "$RUHE_BIS" ]; then
-            aktualisieren_schlafend &
-          fi
+        if schlaeft && [ ! -f "$BESCHAEFTIGT" ] && ! ruhezeit; then
+          aktualisieren_schlafend &
         fi
         ;;
     esac
@@ -194,6 +228,7 @@ dienst() {
 case "$1" in
   einmal)
     log "Test"
+    anstossen
     if laden; then zeichnen; else eips 1 38 "Dashboard: Laden fehlgeschlagen, siehe log.txt"; fi
     ;;
   einschalten)
