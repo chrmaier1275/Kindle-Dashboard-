@@ -239,6 +239,18 @@ function zitat() {
   return alle[((jahr * 366 + tagImJahr) * 24 + stunde(JETZT)) % alle.length];
 }
 
+// ---------- Akkustand des Kindle ----------
+// Der Kindle schickt ihn beim Anfordern mit (Umgebungsvariable AKKU). Bei
+// Läufen ohne Angabe gilt der zuletzt veröffentlichte Wert, wenn er höchstens
+// 6 Stunden alt ist.
+async function akku() {
+  if (/^\d{1,3}$/.test(process.env.AKKU || "")) return { prozent: Math.min(100, Number(process.env.AKKU)), zeit: JETZT.toISOString() };
+  if (BEISPIEL || !process.env.GITHUB_REPOSITORY) return null;
+  const [besitzer, name] = process.env.GITHUB_REPOSITORY.split("/");
+  const alt = await holen(`https://${besitzer.toLowerCase()}.github.io/${name}/daten.json?t=${Date.now()}`, "json");
+  return alt.akku && JETZT - new Date(alt.akku.zeit) < 6 * 3600e3 ? alt.akku : null;
+}
+
 // ---------- Zusammenbauen ----------
 async function sicher(name, fn, ersatz) {
   try { return await fn(); } catch (e) { console.warn(`${name} nicht verfügbar: ${e.message}`); return ersatz; }
@@ -247,9 +259,10 @@ async function sicher(name, fn, ersatz) {
 async function main() {
   const heute = tagSchluessel(JETZT);
   const naechstes = new Date(JETZT.getTime() + CFG.aktualisierung_minuten * 60000);
-  const [w, b] = await Promise.all([
+  const [w, b, a] = await Promise.all([
     sicher("Wetter", wetter, { wetter: null, sonne: null }),
-    sicher("Börse", boerse, null)
+    sicher("Börse", boerse, null),
+    sicher("Akkustand", akku, null)
   ]);
   const daten = {
     tag: wochentagLang(heute),
@@ -262,6 +275,7 @@ async function main() {
     muell: muell(),
     boerse: b,
     mond: mond(),
+    akku: a,
     zitat: zitat()
   };
 

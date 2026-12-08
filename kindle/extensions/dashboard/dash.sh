@@ -52,10 +52,6 @@ zeichnen() {
   else
     eips -f -g "$BILD"
   fi
-  akku=$(lipc-get-prop com.lab126.powerd battLevel 2>/dev/null)
-  if [ -n "$akku" ] && [ "$akku" -lt 15 ] 2>/dev/null; then
-    if [ -n "$FBINK" ]; then "$FBINK" -q -y 1 -m "Kindle-Akku $akku % - bitte laden"; else eips 2 1 "Kindle-Akku $akku % - bitte laden"; fi
-  fi
 }
 
 # Neues Bild bei GitHub anfordern (höchstens alle 20 Minuten). Es ist nach
@@ -67,14 +63,16 @@ anstossen() {
     [ $((jetzt - vorher)) -lt 1200 ] && return 1
   fi
   token=$(tr -d ' \r\n' < "$TOKEN_DATEI")
+  # Akkustand mitschicken, er erscheint dann unten im Dashboard
+  akku=$(lipc-get-prop com.lab126.powerd battLevel 2>/dev/null | tr -cd '0-9')
   code=$(curl -sS -m 20 -o /dev/null -w "%{http_code}" -X POST \
     -H "Accept: application/vnd.github+json" \
     -H "Authorization: Bearer $token" \
-    -d '{"ref":"main"}' "$WORKFLOW" 2>>"$LOG")
+    -d "{\"ref\":\"main\",\"inputs\":{\"akku\":\"$akku\"}}" "$WORKFLOW" 2>>"$LOG")
   if [ "$code" = "204" ]; then
     date +%s > "$ANGESTOSSEN"
     touch "$ABHOLEN_MERKER"
-    log "Neues Bild bei GitHub angefordert"
+    log "Neues Bild bei GitHub angefordert (Akku $akku %)"
     return 0
   fi
   log "Anfordern bei GitHub fehlgeschlagen (Antwort $code)"

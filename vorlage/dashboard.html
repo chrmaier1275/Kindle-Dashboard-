@@ -59,6 +59,7 @@ td.c{text-align:right;font-weight:800;width:150px}
 .qt p{margin:0;font:italic 600 33px/1.3 Literata,Georgia,serif;text-wrap:balance}
 .qt cite{font:600 26px Archivo,sans-serif;white-space:nowrap;margin-left:12px}
 .ft{margin-top:auto;display:flex;justify-content:space-between;gap:20px;white-space:nowrap;font-size:24px;font-weight:500;border-top:2px solid #000;padding-top:8px}
+.ft.leer-akku{background:#000;color:#fff;margin:0 -52px -22px;padding:10px 52px 22px;font-size:30px;font-weight:800}
 .leer{font-size:28px;padding:10px 0}
 </style>
 </head>
@@ -83,7 +84,7 @@ td.c{text-align:right;font-weight:800;width:150px}
 
   <div class="qt" id="zitat"></div>
 
-  <div class="ft"><span id="stand"></span><span>Open-Meteo · Yahoo Finance</span></div>
+  <div class="ft" id="fuss"><span id="stand"></span><span id="rechts">Open-Meteo · Yahoo Finance</span></div>
 </div>
 
 <script>
@@ -115,6 +116,16 @@ window.DATEN = /*DATEN*/null;
     ? `<div class="z">${icon("sonne", 44)}${esc(D.sonne.auf)} – ${esc(D.sonne.unter)}</div>`
     : "";
   $("stand").textContent = `Aktualisiert ${D.stand} · nächstes etwa ${D.naechstes}`;
+
+  // Akkustand des Kindle: unten rechts, unter 20 % als schwarzer Balken
+  const A = D.akku;
+  if (A && A.prozent < 20) {
+    $("fuss").classList.add("leer-akku");
+    $("stand").textContent = `Kindle-Akku ${A.prozent} % – bitte aufladen`;
+    $("rechts").textContent = `Stand ${D.stand}`;
+  } else if (A) {
+    $("rechts").textContent = `Akku ${A.prozent} % · Open-Meteo · Yahoo`;
+  }
 
   // Wetter
   const W = D.wetter;

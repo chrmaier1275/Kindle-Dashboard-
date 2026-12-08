@@ -4,7 +4,12 @@ on:
   schedule:
     # Uhrzeiten in UTC: etwa 4–22 Uhr deutscher Zeit (nur Reserve, der Kindle fordert selbst an)
     - cron: "7,37 3-20 * * *"
-  workflow_dispatch:   # Knopf "Run workflow" zum Starten von Hand
+  workflow_dispatch:   # Knopf "Run workflow" zum Starten von Hand; der Kindle startet ihn auch
+    inputs:
+      akku:
+        description: "Akkustand des Kindle in Prozent (setzt der Kindle selbst)"
+        required: false
+        default: ""
   push:
     branches: [main]
 
@@ -32,6 +37,8 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Dashboard-Bild erzeugen
+        env:
+          AKKU: ${{ github.event.inputs.akku }}
         run: node build.js
 
       - name: Bild veröffentlichen
